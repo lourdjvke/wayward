@@ -17,7 +17,7 @@
     "statusBarStyle": "auto"
   },
   "icon": {
-    "source": "icons/wayward-default.png",
+    "source": "public/icons/wayward-default.png",
     "backgroundColor": "#a08bff",
     "label": "Wayward"
   },
@@ -25,12 +25,12 @@
     {
       "id": "default",
       "label": "Wayward",
-      "source": "icons/wayward-default.png"
+      "source": "public/icons/wayward-default.png"
     },
     {
       "id": "angry_red",
       "label": "Wayward Limit",
-      "source": "icons/wayward-angry.png"
+      "source": "public/icons/wayward-angry.png"
     }
   ],
   "splash": {
