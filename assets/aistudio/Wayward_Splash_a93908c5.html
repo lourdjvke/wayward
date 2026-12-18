@@ -178,12 +178,42 @@ async function run(){
   b.textContent=w;
   await b.animate([{transform:'translateY(110%)',opacity:0},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}).finished;
   await sleep(750)}
- await sleep(500);
- dispatchEvent(new CustomEvent('splash:done'));
+ await sleep(400);
+ dismissSplash();
 }
-addEventListener('pointerdown',e=>{if(e.target.closest('#stage')&&window.__done)location.reload()});
-addEventListener('splash:done',()=>window.__done=true);
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(run);
+
+let __dismissed = false;
+function dismissSplash() {
+  if (__dismissed) return;
+  __dismissed = true;
+  const stage = document.getElementById('stage') || document.body;
+  if (stage) {
+    stage.style.transition = 'opacity 320ms cubic-bezier(0.4, 0, 0.2, 1)';
+    stage.style.opacity = '0';
+    stage.style.pointerEvents = 'none';
+  }
+  setTimeout(() => {
+    try {
+      if (window.Mach && window.Mach.system && window.Mach.system.dismissSplash) {
+        window.Mach.system.dismissSplash();
+      }
+    } catch (e) {}
+  }, 220);
+}
+
+// Tap / click anywhere to dismiss immediately
+window.addEventListener('pointerdown', () => dismissSplash());
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+    dismissSplash();
+  }
+});
+window.addEventListener('splash:done', () => dismissSplash());
+
+// Safety timeout: dismiss after 6s so it never hangs
+setTimeout(dismissSplash, 6200);
+
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run);
 })();
 </script>
 </body>
