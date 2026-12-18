@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wayward Splash</title>
+<meta name="claude:search" content="Animated mobile splash screen in lavender purple with white liquid blobs. The word Wayward melts through a refractive glass lens and becomes Forward, then a tagline rolls through job-hunting words. Similar to a Loop app splash.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#a08bff;--ink:#fff;--fs:min(17vw,92px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:"Arial Rounded MT Bold",Nunito,"SF Pro Rounded",ui-rounded,"Trebuchet MS","Segoe UI",system-ui,sans-serif;user-select:none}
+#stage{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#bg path{fill:#fff}
+#bg .gl rect{fill:var(--bg)}
+#bg .gl polygon{fill:#fff}
+#wrap{position:absolute;left:0;right:0;top:50%;height:calc(var(--fs)*1.5);margin-top:calc(var(--fs)*-.75)}
+#goo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;filter:url(#goo)}
+#word{display:flex;align-items:center;font-size:var(--fs);font-weight:900;line-height:1.1;color:var(--ink);-webkit-text-stroke:.07em #fff;letter-spacing:.01em}
+.slot{position:relative;display:inline-block;height:1.1em;text-align:center;transition:width .65s cubic-bezier(.3,1.3,.5,1)}
+.g{position:absolute;left:0;right:0;top:0;opacity:0;transform-origin:50% 60%;will-change:transform}
+#drop{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#fff;opacity:0}
+#lens{position:absolute;left:0;top:0;width:calc(var(--fs)*1.7);height:calc(var(--fs)*1.7);border-radius:50%;pointer-events:none;opacity:0;
+ -webkit-backdrop-filter:url(#refract) brightness(1.12) saturate(1.3);backdrop-filter:url(#refract) brightness(1.12) saturate(1.3);
+ background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.6),rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 58%,rgba(255,255,255,.28) 100%);
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 -12px 22px rgba(110,80,240,.28),inset 0 8px 14px rgba(255,255,255,.25),0 16px 34px rgba(80,50,200,.28);will-change:transform}
+#lens.nofx{-webkit-backdrop-filter:blur(1.5px) brightness(1.15);backdrop-filter:blur(1.5px) brightness(1.15)}
+#tag{position:absolute;left:0;right:0;top:calc(50% + var(--fs)*1.1);text-align:center;color:#fff;font-weight:800;font-size:clamp(17px,5.2vw,26px);opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .8s cubic-bezier(.3,1.4,.5,1)}
+#tag.on{opacity:1;transform:none}
+.roll{display:inline-block;vertical-align:middle;height:1.7em;overflow:hidden;background:#fff;color:var(--bg);border-radius:999px;padding:0 .75em;margin-left:.2em;line-height:1.7em;min-width:3.6em}
+.roll b{display:block;font-weight:900}
+#bar{position:absolute;left:50%;top:calc(50% + var(--fs)*2.6);width:36vw;max-width:200px;height:8px;margin-left:min(-18vw,-100px);border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px}
+.hid{position:absolute;width:0;height:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <svg id="bg" viewBox="0 0 720 1600" preserveAspectRatio="xMidYMid slice">
+  <g id="b0"><path/><g class="gl"></g></g>
+  <g id="b1"><path/><g class="gl"></g></g>
+  <g id="b2"><path/><g class="gl"></g></g>
+ </svg>
+ <div id="wrap">
+  <div id="goo"><div id="word"></div><div id="drop"></div></div>
+  <div id="lens"></div>
+ </div>
+ <div id="tag">Find your next <span class="roll"><b>role</b></span></div>
+ <div id="bar"><i></i></div>
+</div>
+
+<svg class="hid" aria-hidden="true">
+ <defs>
+  <filter id="goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+   <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b"/>
+   <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -9"/>
+  </filter>
+  <filter id="refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+   <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"
+    href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' x2='1' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%23000'/%3E%3Cstop offset='1' stop-color='%23f00'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000'/%3E%3Cstop offset='1' stop-color='%230f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' fill='%23000'/%3E%3Crect width='256' height='256' fill='url(%23r)'/%3E%3Crect width='256' height='256' fill='url(%23g)' style='mix-blend-mode:screen'/%3E%3C/svg%3E"/>
+   <feDisplacementMap in="SourceGraphic" in2="map" scale="-70" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+ </defs>
+</svg>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+class S{constructor(x=0,k=170,d=14){this.x=x;this.v=0;this.t=x;this.k=k;this.d=d}
+ step(dt){this.v+=(this.k*(this.t-this.x)-this.d*this.v)*dt;this.x+=this.v*dt}}
+
+/* ---------- liquid blobs ---------- */
+const glyph=(g,rot)=>{g.innerHTML='<g transform="rotate('+rot+')"><rect x="-64" y="-72" width="38" height="144" rx="19"/><rect x="24" y="-72" width="38" height="144" rx="19"/><polygon points="-26,-10 -4,2 -26,14"/><polygon points="24,-10 46,2 24,14"/></g>'};
+const blobs=[
+ {el:$('#b0'),cx:40,cy:250,r:200,amp:.018,k:3,seed:0,rot:-40,depth:10,delay:150},
+ {el:$('#b1'),cx:70,cy:1445,r:222,amp:.018,k:3,seed:2,rot:-40,depth:16,delay:300},
+ {el:$('#b2'),cx:595,cy:1430,r:190,amp:.075,k:7,seed:4,rot:-6,depth:22,delay:450}
+];
+blobs.forEach(b=>{b.path=b.el.querySelector('path');b.gl=b.el.querySelector('.gl');glyph(b.gl,b.rot);b.s=new S(0,90,8.5);b.a=new S(0,40,6)});
+function blobPath(b,t){
+ const N=40,p=[];
+ for(let i=0;i<N;i++){const th=i/N*6.2832,
+  rr=b.r*(1+b.amp*(Math.sin(b.k*th+t*1.1+b.seed)+.5*Math.sin((b.k+2)*th-t*1.5+b.seed*2)));
+  p.push([Math.cos(th)*rr,Math.sin(th)*rr])}
+ let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);
+ for(let i=0;i<N;i++){const p0=p[(i-1+N)%N],p1=p[i],p2=p[(i+1)%N],p3=p[(i+2)%N];
+  d+='C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+' '+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+' '+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}
+ return d+'Z'}
+const px=new S(0,40,9),py=new S(0,40,9);
+addEventListener('pointermove',e=>{px.t=(e.clientX/innerWidth-.5)*2;py.t=(e.clientY/innerHeight-.5)*2});
+
+/* ---------- word ---------- */
+const wrap=$('#wrap'),word=$('#word'),drop=$('#drop'),lens=$('#lens');
+if(!(window.CSS&&CSS.supports('backdrop-filter','url(#refract)'))||!/Chrome|Chromium|Edg/.test(navigator.userAgent))lens.classList.add('nofx');
+const START='Wayward',END='Forward';
+let fs=90,slots=[];
+function build(){
+ fs=parseFloat(getComputedStyle(word).fontSize);
+ const c=document.createElement('canvas').getContext('2d');
+ c.font='900 '+fs+'px '+getComputedStyle(word).fontFamily;
+ const w=ch=>c.measureText(ch).width+fs*.12;
+ word.innerHTML='';slots=[];
+ [...START].forEach((ch,i)=>{
+  const s=document.createElement('span');s.className='slot';s.style.width=w(ch)+'px';
+  const o=document.createElement('span');o.className='g';o.textContent=ch;s.appendChild(o);
+  let n=null,nw=w(ch);
+  if(END[i]!==ch){n=document.createElement('span');n.className='g';n.textContent=END[i];s.appendChild(n);nw=w(END[i])}
+  word.appendChild(s);slots.push({s,o,n,nw})})}
+const rect=()=>wrap.getBoundingClientRect();
+const slotX=i=>{const r=slots[i].s.getBoundingClientRect();return r.left+r.width/2-rect().left};
+
+/* ---------- lens + droplet physics ---------- */
+const lx=new S(-200,110,12),ls=new S(0,120,11),dr=new S(0,150,12);
+let ly=0,track=-1,T=0,last=performance.now();
+function frame(now){
+ const dt=Math.min(.033,(now-last)/1e3);last=now;T+=dt;
+ px.step(dt);py.step(dt);
+ blobs.forEach((b,i)=>{
+  b.s.step(dt);b.a.step(dt);
+  const dx=px.x*b.depth+Math.sin(T*.7+i*2)*7,dy=py.x*b.depth+Math.cos(T*.6+i)*7;
+  b.el.setAttribute('transform','translate('+(b.cx+dx).toFixed(1)+' '+(b.cy+dy).toFixed(1)+') scale('+Math.max(b.s.x,0).toFixed(3)+')');
+  b.path.setAttribute('d',blobPath(b,T));
+  b.gl.setAttribute('transform','rotate('+(Math.sin(T*.9+i*1.7)*7+(1-b.s.x)*-90).toFixed(1)+')')});
+ if(track>=0&&slots[track])lx.t=slotX(track);
+ lx.step(dt);ls.step(dt);dr.step(dt);
+ const h=rect().height;ly=h/2+Math.sin(T*3.2)*fs*.05;
+ const sx=1+Math.min(Math.abs(lx.v)/2600,.3),sy=1/sx,sc=Math.max(ls.x,0);
+ lens.style.opacity=sc>.02?1:0;
+ lens.style.transform='translate('+lx.x.toFixed(1)+'px,'+ly.toFixed(1)+'px) translate(-50%,-50%) scale('+(sc*sx).toFixed(3)+','+(sc*sy).toFixed(3)+')';
+ const r=Math.max(dr.x,0);drop.style.opacity=r>1?1:0;
+ drop.style.width=drop.style.height=(r*2)+'px';
+ drop.style.transform='translate('+(lx.x-r).toFixed(1)+'px,'+(ly-r).toFixed(1)+'px) scale('+(1+Math.min(Math.abs(lx.v)/2000,.35))+','+(1/(1+Math.min(Math.abs(lx.v)/2000,.35)))+')';
+ requestAnimationFrame(frame)}
+
+/* ---------- timeline ---------- */
+async function run(){
+ build();requestAnimationFrame(t=>{last=t;frame(t)});
+ $('#bar i').animate([{width:'0%'},{width:'100%'}],{duration:8200,easing:'cubic-bezier(.4,.1,.3,1)',fill:'forwards'});
+ blobs.forEach(b=>setTimeout(()=>b.s.t=1,b.delay));
+ await sleep(650);
+ slots.forEach((sl,i)=>sl.o.animate([
+  {transform:'translateY(-170%) scale(.7,1.5)',opacity:0},
+  {transform:'translateY(6%) scale(1.18,.78)',opacity:1,offset:.55},
+  {transform:'translateY(-3%) scale(.96,1.05)',opacity:1,offset:.78},
+  {transform:'none',opacity:1}],
+  {duration:950,delay:i*75,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'}));
+ await sleep(2000);
+
+ /* the lens glides in and melts WAY into FOR */
+ lx.x=lx.t=slotX(0)-fs*2.4;ls.t=1;await sleep(450);
+ for(let i=0;i<3;i++){
+  const sl=slots[i];track=i;dr.t=fs*.46;await sleep(i?260:520);
+  sl.o.animate([
+   {transform:'none',opacity:1},
+   {transform:'translateY(14%) scale(1.2,.5)',opacity:1,offset:.38},
+   {transform:'translateY(-55%) scale(.12)',opacity:0}],
+   {duration:560,easing:'ease-in',fill:'forwards'});
+  await sleep(230);
+  sl.s.style.width=sl.nw+'px';
+  sl.n.animate([
+   {transform:'translateY(60%) scale(.1)',opacity:0},
+   {transform:'translateY(-4%) scale(1.22,.84)',opacity:1,offset:.6},
+   {transform:'none',opacity:1}],
+   {duration:760,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'forwards'});
+  await sleep(220)}
+ dr.t=0;await sleep(250);
+
+ /* lens sweeps off through the rest of the word */
+ track=-1;lx.t=rect().width/2+fs*3.6;ls.t=.0;await sleep(950);
+ word.animate([{transform:'scale(1)'},{transform:'scale(1.07,.94)',offset:.3},{transform:'scale(.98,1.03)',offset:.6},{transform:'scale(1)'}],{duration:900,easing:'ease-out'});
+ await sleep(400);
+
+ /* tagline */
+ $('#tag').classList.add('on');await sleep(900);
+ const b=$('.roll b');
+ for(const w of ['team','break','move']){
+  await b.animate([{transform:'none',opacity:1},{transform:'translateY(-110%)',opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'}).finished;
+  b.textContent=w;
+  await b.animate([{transform:'translateY(110%)',opacity:0},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'forwards'}).finished;
+  await sleep(750)}
+ await sleep(500);
+ dispatchEvent(new CustomEvent('splash:done'));
+}
+addEventListener('pointerdown',e=>{if(e.target.closest('#stage')&&window.__done)location.reload()});
+addEventListener('splash:done',()=>window.__done=true);
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(run);
+})();
+</script>
+</body>
+</html>

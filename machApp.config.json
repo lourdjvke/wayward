@@ -1,0 +1,117 @@
+{
+  "appName": "Wayward",
+  "packageName": "com.wayward.app",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "entry": "index.html",
+  "alwaysOn": true,
+  "theme": {
+    "accentColor": "#a08bff",
+    "splashBackgroundColor": "#a08bff",
+    "lightBackgroundColor": "#ffffff",
+    "darkBackgroundColor": "#000000",
+    "lightNavBarColor": "#ffffff",
+    "darkNavBarColor": "#000000",
+    "dynamicMetaThemeColor": true,
+    "followSystemDarkMode": true,
+    "statusBarStyle": "auto"
+  },
+  "icon": {
+    "source": "icons/wayward-default.png",
+    "backgroundColor": "#a08bff",
+    "label": "Wayward"
+  },
+  "alternateIcons": [
+    {
+      "id": "default",
+      "label": "Wayward",
+      "source": "icons/wayward-default.png"
+    },
+    {
+      "id": "angry_red",
+      "label": "Wayward Limit",
+      "source": "icons/wayward-angry.png"
+    }
+  ],
+  "splash": {
+    "enabled": true,
+    "autoDismiss": false,
+    "tapToDismiss": true,
+    "durationMs": 0,
+    "backgroundColor": "#a08bff"
+  },
+  "bridges": {
+    "enabled": [
+      "storage",
+      "notifications",
+      "notify",
+      "overlay",
+      "background",
+      "biometrics",
+      "haptics",
+      "system",
+      "env",
+      "display",
+      "device",
+      "levity",
+      "shortcuts",
+      "share"
+    ],
+    "permissionsPromptOnDemand": true,
+    "permissionsPromptMode": "on_launch"
+  },
+  "widget": {
+    "enabled": false
+  },
+  "serviceWorker": {
+    "enabled": true,
+    "autoRegister": true
+  },
+  "behavior": {
+    "drawUnderStatusBar": true,
+    "promptPermissionsOnLaunch": true,
+    "declaredPermissions": [
+      "POST_NOTIFICATIONS",
+      "SYSTEM_ALERT_WINDOW"
+    ],
+    "stayAwake": true,
+    "virtualOrigin": true,
+    "virtualOriginHost": "appassets.androidplatform.net",
+    "hardwareBack": true,
+    "haptics": true,
+    "externalLinksInBrowser": true,
+    "allowZoom": false,
+    "orientation": "portrait",
+    "permissions": [
+      "INTERNET",
+      "ACCESS_NETWORK_STATE",
+      "VIBRATE",
+      "POST_NOTIFICATIONS",
+      "SYSTEM_ALERT_WINDOW",
+      "RECEIVE_BOOT_COMPLETED"
+    ]
+  },
+  "shortcuts": [
+    {
+      "id": "shortcut_search",
+      "shortLabel": "Search",
+      "longLabel": "Search Opportunities",
+      "query": "?page=search",
+      "iconColor": "#a08bff"
+    },
+    {
+      "id": "shortcut_hunters",
+      "shortLabel": "Hunters",
+      "longLabel": "Manage Hunters",
+      "query": "?page=hunters",
+      "iconColor": "#a08bff"
+    },
+    {
+      "id": "shortcut_settings",
+      "shortLabel": "Settings",
+      "longLabel": "Workspace Settings",
+      "query": "?page=settings",
+      "iconColor": "#111318"
+    }
+  ]
+}

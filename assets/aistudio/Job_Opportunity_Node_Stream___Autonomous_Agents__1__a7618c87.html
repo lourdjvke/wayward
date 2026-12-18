@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOOP Workspace & Autonomous Job Agents</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-white: #ffffff;
+            --surface-muted: #f2f3f7;
+            --surface-card: #f8f9fb;
+            --border-hairline: #e5e7ef;
+            --text-primary: #111318;
+            --text-secondary: #6e7382;
+            --accent-crimson: #e31b46;
+            --accent-blue: #2b8cff;
+            --accent-orange: #ff7a1a;
+            --accent-purple: #9b51e0;
+            --accent-cyan: #25b8f2;
+            --accent-gold: #f5a623;
+            --accent-emerald: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            min-height: 100vh;
+            height: auto;
+            background: var(--bg-white);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* =========================================================
+           1. MAIN LOOP WORKSPACE BACKGROUND
+           ========================================================= */
+        .app-shell {
+            max-width: 460px;
+            margin: 0 auto;
+            padding: 16px 20px 160px;
+            position: relative;
+            background: #ffffff;
+        }
+
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 0 14px;
+        }
+
+        .loop-brand {
+            display: inline-flex;
+            align-items: center;
+            font-weight: 800;
+            font-size: 27px;
+            letter-spacing: -0.05em;
+            color: #111318;
+            user-select: none;
+        }
+
+        .loop-o-eyes {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            margin: 0 1px;
+        }
+
+        .loop-eye-circle {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #111318;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .loop-eye-pupil {
+            width: 6px;
+            height: 7px;
+            background: #ffffff;
+            border-radius: 50%;
+            transform: translate(2px, -1px);
+            transition: transform 0.2s ease;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .circle-icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #f3f4f8;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #16181d;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notif-dot {
+            position: absolute;
+            top: 10px;
+            right: 11px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #9b51e0;
+        }
+
+        .tool-badges-row {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 4px 4px 20px;
+        }
+
+        .tool-badge {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .tool-badge:active { transform: scale(0.9); }
+
+        .section-heading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .section-heading {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #14161c;
+        }
+
+        .prompt-wrapper {
+            position: relative;
+            margin-bottom: 26px;
+            padding-top: 10px;
+        }
+
+        .peeking-minions {
+            position: absolute;
+            top: -2px;
+            left: 20px;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .peek-bot {
+            width: 22px;
+            height: 15px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding-top: 2px;
+        }
+
+        .peek-bot span {
+            width: 2.5px;
+            height: 5px;
+            background: #16181d;
+            border-radius: 2px;
+        }
+
+        .prompt-box {
+            position: relative;
+            z-index: 2;
+            background: #f2f3f7;
+            border-radius: 20px;
+            padding: 15px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .prompt-input {
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            color: #16181d;
+            width: 100%;
+            outline: none;
+        }
+
+        .prompt-input::placeholder {
+            color: #7b808f;
+        }
+
+        .prompt-icons {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .minions-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .minion-trigger {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .minion-trigger:hover { transform: translateY(-2px) scale(1.04); }
+        .minion-trigger:active { transform: scale(0.92); }
+
+        .minion-status-dot {
+            position: absolute;
+            bottom: 3px;
+            right: 3px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        .minion-add-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #f2f3f7;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5d6270;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .minion-add-btn:active { transform: scale(0.93); }
+
+        .project-card {
+            background-color: #fafbfe;
+            background-image: radial-gradient(#dfe2ec 1.25px, transparent 1.25px);
+            background-size: 14px 14px;
+            border: 1px solid #eceef4;
+            border-radius: 26px;
+            padding: 20px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #14161c;
+            margin-bottom: 3px;
+        }
+
+        .card-subtitle {
+            font-size: 12.5px;
+            color: #828796;
+            font-weight: 500;
+        }
+
+        .designer-stage {
+            position: relative;
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .selection-box {
+            width: 168px;
+            height: 126px;
+            border: 1.75px solid #2b8cff;
+            position: relative;
+            margin-left: 42px;
+        }
+
+        .selection-handle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+            border: 1.75px solid #2b8cff;
+        }
+        .sh-tl { top: -5px; left: -5px; }
+        .sh-tr { top: -5px; right: -5px; }
+        .sh-bl { bottom: -5px; left: -5px; }
+        .sh-br { bottom: -5px; right: -5px; }
+
+        .designer-cursor {
+            position: absolute;
+            top: -17px;
+            left: -17px;
+        }
+
+        .designer-tag {
+            position: absolute;
+            top: 24px;
+            left: 10px;
+            background: #ffffff;
+            border: 1px solid #e5e7ef;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #16181d;
+        }
+
+        .card-minion-badge {
+            position: absolute;
+            bottom: 4px;
+            left: 8px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f1f2f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .expand-corner-btn {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            border: 1.75px solid #16181d;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mcp-status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 4px 18px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #5b606e;
+        }
+
+        /* =========================================================
+           ACTIVITY & OUTBOUND EMAIL STACK (Replaces Research Image Stack)
+           ========================================================= */
+        .activity-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .activity-filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .activity-pill-filter {
+            border: 1px solid #e5e7ef;
+            background: transparent;
+            color: #6e7382;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .activity-pill-filter:active {
+            transform: scale(0.95);
+        }
+
+        .activity-pill-filter.is-active {
+            background: #14161c;
+            border-color: #14161c;
+            color: #ffffff;
+        }
+
+        .email-activity-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .email-stack-item {
+            background: #ffffff;
+            border: 1px solid #e6e9f2;
+            border-radius: 14px;
+            padding: 11px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .email-stack-item:active {
+            transform: scale(0.985);
+        }
+
+        .email-stack-item:hover {
+            border-color: #cfd5e6;
+            box-shadow: 0 4px 14px rgba(17, 19, 24, 0.04);
+        }
+
+        .email-stack-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .email-sender-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .email-avatar-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .email-recipient {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #14161c;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .email-tag-badge {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .tag-manual {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .tag-auto {
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .tag-reply {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .email-subject-line {
+            font-size: 12px;
+            font-weight: 600;
+            color: #343844;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .email-snippet-preview {
+            font-size: 11px;
+            color: #7b808f;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .email-stack-item.is-expanded .email-snippet-preview {
+            -webkit-line-clamp: unset;
+            color: #4f5565;
+            margin-top: 2px;
+        }
+
+        .email-empty-state {
+            text-align: center;
+            font-size: 12px;
+            color: #828796;
+            padding: 18px 8px;
+        }
+
+        /* =========================================================
+           2. FLAT LIQUID-GLASS REFRACTED FLOATING ACTION PILL
+           ========================================================= */
+        .liquid-toolbar-wrapper {
+            position: fixed;
+            bottom: 22px;
+            left: 18px;
+            width: 224px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            z-index: 40;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .glass-refraction-base {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            height: 44px;
+            width: 134px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.56);
+            backdrop-filter: url(#flat-liquid-refract) blur(5px) saturate(165%) contrast(106%);
+            -webkit-backdrop-filter: blur(8px) saturate(165%);
+            border: 1px solid rgba(17, 19, 24, 0.08);
+            box-shadow: 0 6px 20px rgba(17, 19, 24, 0.07);
+            pointer-events: none;
+            z-index: 1;
+            will-change: width;
+        }
+
+        .glass-refraction-satellite {
+            position: absolute;
+            top: 4px;
+            left: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(227, 27, 70, 0.88);
+            backdrop-filter: url(#flat-liquid-refract) blur(4px) saturate(180%);
+            -webkit-backdrop-filter: blur(6px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 18px rgba(227, 27, 70, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            will-change: transform, opacity;
+        }
+
+        .liquid-svg {
+            position: absolute;
+            top: -22px;
+            left: -22px;
+            width: 268px;
+            height: 96px;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .controls-layer {
+            position: relative;
+            width: 100%;
+            height: 44px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+        }
+
+        .action-btn {
+            position: absolute;
+            top: 0;
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            outline: none;
+            touch-action: none;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        filter 0.25s ease,
+                        opacity 0.25s ease;
+        }
+
+        .action-btn:active {
+            transform: scale(0.92);
+        }
+
+        .action-btn.is-long-pressing {
+            transform: scale(1.34) !important;
+            z-index: 10;
+            filter: blur(0px) !important;
+            opacity: 1 !important;
+        }
+
+        .btn-morph.is-long-pressing {
+            transform: translate3d(var(--morph-x, 90px), 0, 0) scale(1.34) !important;
+        }
+
+        .toolbar-pressing .action-btn:not(.is-long-pressing) {
+            transform: scale(0.78);
+            filter: blur(3.5px);
+            opacity: 0.42;
+        }
+
+        .toolbar-pressing .btn-morph:not(.is-long-pressing) {
+            transform: translate3d(var(--morph-x, 90px), 0, 0) scale(0.78);
+        }
+
+        .btn-inbox { left: 3px; }
+        .btn-attach { left: 46px; }
+        .btn-morph {
+            left: 0;
+            will-change: transform;
+        }
+
+        .icon-svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2.15;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            transition: transform 0.2s ease;
+        }
+
+        .icon-dark { stroke: #14161c; }
+
+        .morph-icon-container {
+            position: relative;
+            width: 18px;
+            height: 18px;
+        }
+
+        .morph-icon-container svg {
+            position: absolute;
+            inset: 0;
+            will-change: transform, opacity;
+        }
+
+        .roulette-viewport {
+            position: relative;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            perspective: 180px;
+        }
+
+        .roulette-slot {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            will-change: transform, opacity, filter;
+        }
+
+        /* =========================================================
+           3. ARCHITECTURAL iOS BOTTOM SHEET + JOB OPPORTUNITY NODE STREAM
+           ========================================================= */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 17, 23, 0.22);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.32s ease;
+            z-index: 60;
+        }
+
+        .sheet-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .ios-bottom-sheet {
+            position: fixed;
+            left: 50%;
+            bottom: 0;
+            width: 100%;
+            max-width: 460px;
+            height: 78vh;
+            max-height: 700px;
+            background: #ffffff;
+            border-radius: 14px 14px 0 0;
+            border-top: 1px solid rgba(17, 19, 24, 0.08);
+            box-shadow: 0 -14px 42px rgba(17, 19, 24, 0.12);
+            transform: translate3d(-50%, 102%, 0);
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .ios-bottom-sheet.is-open {
+            transform: translate3d(-50%, 0%, 0);
+        }
+
+        /* Minimalist Header: Grabber + Grayish Shimmering Status Only */
+        .sheet-minimal-header {
+            padding: 10px 20px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(180deg, #ffffff 80%, rgba(255, 255, 255, 0) 100%);
+            position: relative;
+            z-index: 15;
+            flex-shrink: 0;
+        }
+
+        .sheet-grabber {
+            width: 32px;
+            height: 3.5px;
+            border-radius: 2px;
+            background: #dcdfe8;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .shimmer-status-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 18px;
+        }
+
+        .shimmer-status-text {
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: #8b909e;
+            background: linear-gradient(
+                105deg,
+                #8f94a3 0%,
+                #8f94a3 36%,
+                #c8ccd6 50%,
+                #8f94a3 64%,
+                #8f94a3 100%
+            );
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: statusShimmer 2.4s linear infinite;
+        }
+
+        .live-telemetry-micro {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #9ba0ae;
+            letter-spacing: 0.01em;
+        }
+
+        @keyframes statusShimmer {
+            0% { background-position: 120% 0; }
+            100% { background-position: -120% 0; }
+        }
+
+        /* Viewport where Job Nodes & Narratives Rise Automatically */
+        .sheet-viewport {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+            padding: 0 20px;
+            user-select: none;
+        }
+
+        .sheet-viewport::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 20px;
+            background: linear-gradient(180deg, #ffffff 12%, rgba(255, 255, 255, 0) 100%);
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .rising-document-track {
+            position: relative;
+            will-change: transform;
+            padding-top: 22px;
+            padding-bottom: 180px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Narrative + Job Opportunity Nodes Stream */
+        .bot-reading-copy {
+            font-size: 1.45em;
+            line-height: 1.58;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #181a20;
+            position: relative;
+            z-index: 2;
+        }
+
+        .read-word {
+            display: inline;
+            border-radius: 4px;
+            padding: 0 1px;
+            transition: background-color 0.28s ease, color 0.28s ease;
+        }
+
+        .read-word.hl-amber {
+            background-color: rgba(245, 166, 35, 0.22);
+            box-shadow: inset 0 -2px 0 rgba(245, 166, 35, 0.65);
+        }
+        .read-word.hl-purple {
+            background-color: rgba(155, 81, 224, 0.16);
+            box-shadow: inset 0 -2px 0 rgba(155, 81, 224, 0.6);
+        }
+        .read-word.hl-cyan {
+            background-color: rgba(37, 184, 242, 0.18);
+            box-shadow: inset 0 -2px 0 rgba(37, 184, 242, 0.65);
+        }
+
+        /* Inline Company / Board Micro-Thumbnails */
+        .inline-data-thumb {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: -0.16em;
+            width: 1.18em;
+            height: 0.96em;
+            margin: 0 0.14em;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(17, 19, 24, 0.1);
+            box-shadow: 0 2px 6px rgba(17, 19, 24, 0.08);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+        }
+
+        .inline-data-thumb.is-inspected {
+            transform: scale(1.28) translateY(-1px);
+            box-shadow: 0 4px 12px rgba(43, 140, 255, 0.28);
+        }
+
+        /* Inline Source / Contact Anchor + Gooey Extraction Card */
+        .inline-link-anchor {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            vertical-align: baseline;
+            padding: 0 6px;
+            margin: 0 2px;
+            border-radius: 6px;
+            background: #f1f3f8;
+            color: #4f5565;
+            font-size: 0.7em;
+            font-weight: 600;
+            line-height: 1.45;
+            border: 1px solid rgba(17, 19, 24, 0.07);
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .inline-link-anchor.is-active-link {
+            background: #e8eefc;
+            color: #2563eb;
+        }
+
+        .gooey-link-preview {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            width: 210px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(17, 19, 24, 0.09);
+            box-shadow: 0 10px 26px rgba(17, 19, 24, 0.14);
+            transform-origin: bottom center;
+            transform: translate3d(-50%, 10px, 0) scale(0.25, 0.15);
+            opacity: 0;
+            z-index: 22;
+            pointer-events: none;
+            transition:
+                transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.3s ease;
+        }
+
+        .gooey-link-preview::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -6px;
+            width: 12px;
+            height: 12px;
+            background: #ffffff;
+            border-right: 1px solid rgba(17, 19, 24, 0.08);
+            border-bottom: 1px solid rgba(17, 19, 24, 0.08);
+            transform: translateX(-50%) rotate(45deg);
+            border-radius: 2px;
+        }
+
+        .gooey-link-preview.is-bloomed {
+            opacity: 1;
+            transform: translate3d(-50%, 0px, 0) scale(1, 1);
+        }
+
+        .preview-card-kicker {
+            display: block;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #9b51e0;
+            margin-bottom: 2px;
+        }
+
+        .preview-card-title {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #14161c;
+            line-height: 1.25;
+            margin-bottom: 2px;
+        }
+
+        .preview-card-meta {
+            display: block;
+            font-size: 9.5px;
+            font-weight: 500;
+            color: #7b808f;
+        }
+
+        /* =========================================================
+           JOB OPPORTUNITY NODE CARDS (Embedded Directly in Stream)
+           ========================================================= */
+        .job-node-wrapper {
+            display: block;
+            position: relative;
+            margin: 14px 0 18px 14px;
+            padding-left: 16px;
+            font-size: 16px; /* reset from 1.45em parent */
+            line-height: 1.35;
+        }
+
+        /* Vertical thread connecting nodes */
+        .job-node-wrapper::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: -10px;
+            bottom: -12px;
+            width: 1.5px;
+            background: linear-gradient(180deg, #dfe2ec 0%, #c7cddc 50%, #dfe2ec 100%);
+        }
+
+        /* Node anchor dot on thread */
+        .job-node-wrapper::after {
+            content: '';
+            position: absolute;
+            left: -4.25px;
+            top: 22px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #8b909e;
+            transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .job-node-wrapper.node-scored::after {
+            border-color: #f5a623;
+            background: #f5a623;
+        }
+
+        .job-node-wrapper.node-contact::after {
+            border-color: #9b51e0;
+            background: #9b51e0;
+        }
+
+        .job-node-wrapper.node-sent::after {
+            border-color: #10b981;
+            background: #10b981;
+            transform: scale(1.2);
+        }
+
+        .job-node-wrapper.node-manual::after {
+            border-color: #ff7a1a;
+            background: #ff7a1a;
+        }
+
+        .job-node-card {
+            background: #f8f9fc;
+            border: 1px solid #e6e9f2;
+            border-radius: 12px;
+            padding: 11px 13px;
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color 0.28s ease,
+                        background-color 0.28s ease,
+                        box-shadow 0.28s ease;
+        }
+
+        .job-node-wrapper.is-agent-active .job-node-card {
+            background: #ffffff;
+            border-color: rgba(43, 140, 255, 0.35);
+            box-shadow: 0 8px 22px rgba(17, 19, 24, 0.07);
+            transform: translateX(3px);
+        }
+
+        .job-node-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .job-company-cluster {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .job-co-mark {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .job-role-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #14161c;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .job-match-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #eef0f6;
+            color: #6e7382;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        .job-node-wrapper.node-scored .job-match-pill {
+            background: rgba(245, 166, 35, 0.16);
+            color: #b4690e;
+        }
+
+        .job-node-wrapper.node-sent .job-match-pill {
+            background: rgba(16, 185, 129, 0.14);
+            color: #047857;
+        }
+
+        .job-node-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #7b808f;
+            font-weight: 500;
+        }
+
+        .job-pipeline-pills {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 7px;
+            flex-wrap: wrap;
+        }
+
+        .pipe-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9.5px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #ffffff;
+            border: 1px solid #e5e7ef;
+            color: #636877;
+            transition: all 0.28s ease;
+        }
+
+        .pipe-chip.chip-done {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .pipe-chip.chip-contact {
+            background: #faf5ff;
+            border-color: #e9d5ff;
+            color: #7e22ce;
+        }
+
+        .pipe-chip.chip-manual {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #c2410c;
+        }
+
+        /* =========================================================
+           MANUAL FILING DOCK (Docked cleanly at bottom of sheet)
+           ========================================================= */
+        .manual-filing-dock {
+            flex-shrink: 0;
+            padding: 10px 20px 16px;
+            background: #ffffff;
+            border-top: 1px solid rgba(17, 19, 24, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 16;
+        }
+
+        .manual-dock-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .manual-count-badge {
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 7px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #c2410c;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .manual-count-badge.is-bumped {
+            transform: scale(1.25);
+        }
+
+        .manual-dock-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #4f5565;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .manual-approve-btn {
+            border: none;
+            background: #14161c;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .manual-approve-btn:active {
+            transform: scale(0.94);
+        }
+
+        /* Bots Stage & Squishy Liquid Loop Bots */
+        .bots-stage-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        .liquid-reader-bot {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 30px;
+            height: 29px;
+            will-change: transform;
+            transform-origin: center center;
+        }
+
+        .bot-body-svg {
+            width: 30px;
+            height: 29px;
+            display: block;
+            filter: drop-shadow(0 3px 6px rgba(17, 19, 24, 0.14));
+        }
+
+        /* Gooey Shimmering Head-Status Pill over Bots */
+        .bot-head-goo-pill {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 4px);
+            transform: translate3d(-50%, 6px, 0) scale(0.4);
+            opacity: 0;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(244, 245, 248, 0.96);
+            border: 1px solid rgba(17, 19, 24, 0.08);
+            box-shadow: 0 4px 12px rgba(17, 19, 24, 0.09);
+            white-space: nowrap;
+            transition:
+                transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.24s ease;
+            pointer-events: none;
+        }
+
+        .bot-head-goo-pill.is-visible {
+            opacity: 1;
+            transform: translate3d(-50%, 0px, 0) scale(1);
+        }
+
+        .bot-head-goo-text {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            background: linear-gradient(90deg, #747987 0%, #c4c8d4 50%, #747987 100%);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: statusShimmer 1.8s linear infinite;
+        }
+
+        /* Tiny Dream-State Micro-Bubbles */
+        .dream-bubble {
+            position: absolute;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(17, 19, 24, 0.08);
+            box-shadow: 0 3px 10px rgba(17, 19, 24, 0.07);
+            font-size: 9.5px;
+            font-weight: 600;
+            color: #636877;
+            white-space: nowrap;
+            pointer-events: none;
+            animation: dreamBubbleFloat 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 9;
+        }
+
+        @keyframes dreamBubbleFloat {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 5px, 0) scale(0.6);
+            }
+            20% {
+                opacity: 1;
+                transform: translate3d(0, -3px, 0) scale(1);
+            }
+            80% {
+                opacity: 0.9;
+                transform: translate3d(0, -9px, 0) scale(0.98);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(0, -15px, 0) scale(0.8);
+            }
+        }
+
+        .svg-defs {
+            position: absolute;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           0. PROGRESSIVE SIGNUP OVERLAY (Flat + Soft Bottom Neon Mesh)
+           ========================================================= */
+        .signup-overlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 36px 24px 44px;
+            overflow: hidden;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .signup-overlay.is-hidden {
+            opacity: 0;
+            transform: scale(0.985) translateY(-10px);
+            pointer-events: none;
+        }
+
+        .signup-neon-mesh {
+            position: absolute;
+            left: -15%;
+            right: -15%;
+            bottom: -140px;
+            height: 300px;
+            background:
+                radial-gradient(ellipse 42% 65% at 22% 82%, rgba(155, 81, 224, 0.28), transparent 70%),
+                radial-gradient(ellipse 40% 60% at 52% 90%, rgba(37, 184, 242, 0.32), transparent 68%),
+                radial-gradient(ellipse 42% 62% at 80% 84%, rgba(255, 122, 26, 0.22), transparent 70%);
+            filter: blur(44px);
+            pointer-events: none;
+            z-index: 0;
+            animation: meshDrift 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes meshDrift {
+            0% { transform: translateX(-14px) scale(1); }
+            100% { transform: translateX(14px) scale(1.05); }
+        }
+
+        .signup-top-bar {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 2;
+        }
+
+        .signup-progress-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .signup-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #e5e7ef;
+            transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+        }
+
+        .signup-dot.is-active {
+            width: 22px;
+            background: #14161c;
+        }
+
+        .signup-dot.is-done {
+            background: #9b51e0;
+        }
+
+        .signup-center {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 2;
+            margin: auto 0;
+        }
+
+        .signup-kicker {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #828796;
+            margin-bottom: 10px;
+        }
+
+        .signup-title {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #111318;
+            margin-bottom: 22px;
+            line-height: 1.18;
+        }
+
+        .signup-step-track {
+            position: relative;
+            min-height: 82px;
+        }
+
+        .signup-step-pane {
+            display: none;
+            animation: stepSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .signup-step-pane.is-current {
+            display: block;
+        }
+
+        @keyframes stepSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signup-input-box {
+            display: flex;
+            align-items: center;
+            background: #f2f3f7;
+            border: 1px solid #e5e7ef;
+            border-radius: 16px;
+            padding: 15px 18px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .signup-input-box:focus-within {
+            background: #ffffff;
+            border-color: #14161c;
+        }
+
+        .signup-prefix {
+            font-size: 16px;
+            font-weight: 700;
+            color: #828796;
+            margin-right: 4px;
+        }
+
+        .signup-input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: #111318;
+            outline: none;
+        }
+
+        .signup-input::placeholder {
+            color: #9ba0ae;
+            font-weight: 500;
+        }
+
+        .signup-error {
+            font-size: 12px;
+            font-weight: 600;
+            color: #e31b46;
+            margin-top: 8px;
+            min-height: 16px;
+        }
+
+        .signup-footer {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .signup-back-btn {
+            height: 48px;
+            padding: 0 18px;
+            border-radius: 14px;
+            border: 1px solid #e5e7ef;
+            background: rgba(255, 255, 255, 0.85);
+            color: #4f5565;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .signup-back-btn:active {
+            transform: scale(0.96);
+        }
+
+        .signup-back-btn.is-invisible {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .signup-next-btn {
+            flex: 1;
+            height: 48px;
+            border-radius: 14px;
+            border: none;
+            background: #14161c;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+
+        .signup-next-btn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         PROGRESSIVE SIGNUP FLOW (Name -> Twitter -> Email -> Password)
+         ========================================================= -->
+    <section class="signup-overlay" id="signupOverlay" aria-label="Create your LOOP account">
+        <div class="signup-top-bar">
+            <div class="loop-brand" aria-label="LOOP">
+                <span>L</span>
+                <span class="loop-o-eyes">
+                    <span class="loop-eye-circle"><span class="loop-eye-pupil"></span></span>
+                    <span class="loop-eye-circle"><span class="loop-eye-pupil"></span></span>
+                </span>
+                <span>P</span>
+            </div>
+            <div class="signup-progress-dots" id="signupDots">
+                <span class="signup-dot is-active"></span>
+                <span class="signup-dot"></span>
+                <span class="signup-dot"></span>
+                <span class="signup-dot"></span>
+            </div>
+        </div>
+
+        <div class="signup-center">
+            <div class="signup-kicker" id="signupKicker">Step 1 of 4</div>
+            <h1 class="signup-title" id="signupTitle">What's your name?</h1>
+
+            <div class="signup-step-track">
+                <!-- Step 1: Name -->
+                <div class="signup-step-pane is-current" data-step="0">
+                    <div class="signup-input-box">
+                        <input type="text" class="signup-input" id="inputName" placeholder="Alex Mercer" autocomplete="name">
+                    </div>
+                </div>
+
+                <!-- Step 2: Twitter Handle -->
+                <div class="signup-step-pane" data-step="1">
+                    <div class="signup-input-box">
+                        <span class="signup-prefix">@</span>
+                        <input type="text" class="signup-input" id="inputTwitter" placeholder="alexmercer" autocomplete="username">
+                    </div>
+                </div>
+
+                <!-- Step 3: Email -->
+                <div class="signup-step-pane" data-step="2">
+                    <div class="signup-input-box">
+                        <input type="email" class="signup-input" id="inputEmail" placeholder="alex@studio.io" autocomplete="email">
+                    </div>
+                </div>
+
+                <!-- Step 4: Password -->
+                <div class="signup-step-pane" data-step="3">
+                    <div class="signup-input-box">
+                        <input type="password" class="signup-input" id="inputPassword" placeholder="Minimum 6 characters" autocomplete="new-password">
+                    </div>
+                </div>
+            </div>
+
+            <div class="signup-error" id="signupError" role="alert"></div>
+        </div>
+
+        <div class="signup-footer">
+            <button type="button" class="signup-back-btn is-invisible" id="signupBackBtn">Back</button>
+            <button type="button" class="signup-next-btn" id="signupNextBtn">Continue</button>
+        </div>
+
+        <div class="signup-neon-mesh" aria-hidden="true"></div>
+    </section>
+
+    <!-- SVG Filters: (1) Aggressive Liquid Metaball Goo + (2) Flat Liquid-Glass Optical Refraction -->
+    <svg class="svg-defs" aria-hidden="true">
+        <defs>
+            <filter id="aggressive-liquid-goo" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+                <feColorMatrix in="blur" mode="matrix" values="
+                    1 0 0 0 0  
+                    0 1 0 0 0  
+                    0 0 1 0 0  
+                    0 0 0 28 -11" result="goo" />
+                <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+
+            <filter id="flat-liquid-refract" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="2" seed="7" result="noise" />
+                <feGaussianBlur in="noise" stdDeviation="2.2" result="smoothNoise" />
+                <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="14" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- =========================================================
+         MAIN LOOP WORKSPACE CANVAS
+         ========================================================= -->
+    <main class="app-shell" id="loopCanvas">
+        <header class="top-header">
+            <div class="loop-brand" aria-label="LOOP">
+                <span>L</span>
+                <span class="loop-o-eyes">
+                    <span class="loop-eye-circle"><span class="loop-eye-pupil" id="logoEyeL"></span></span>
+                    <span class="loop-eye-circle"><span class="loop-eye-pupil" id="logoEyeR"></span></span>
+                </span>
+                <span>P</span>
+            </div>
+
+            <div class="header-actions">
+                <button class="circle-icon-btn" aria-label="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+                <button class="circle-icon-btn" aria-label="Notifications">
+                    <span class="notif-dot"></span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="tool-badges-row">
+            <div class="tool-badge" title="Figma MCP">
+                <svg width="18" height="24" viewBox="0 0 38 57" fill="none">
+                    <path d="M19 28.5A9.5 9.5 0 1 1 28.5 19 9.5 9.5 0 0 1 19 28.5Z" fill="#1ABCFE"/>
+                    <path d="M9.5 47.5A9.5 9.5 0 0 1 19 38v9.5a9.5 9.5 0 0 1-9.5 0Z" fill="#0ACF83"/>
+                    <path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19Z" fill="#FF7262"/>
+                    <path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5Z" fill="#F24E1E"/>
+                    <path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5Z" fill="#A259FF"/>
+                </svg>
+            </div>
+            <div class="tool-badge" title="Agent Runner">
+                <svg width="24" height="20" viewBox="0 0 24 20" fill="#d97757">
+                    <rect x="4" y="2" width="16" height="11" rx="2"/>
+                    <rect x="1" y="5" width="3" height="5" rx="1"/>
+                    <rect x="20" y="5" width="3" height="5" rx="1"/>
+                    <rect x="6" y="13" width="2.5" height="5" rx="1"/>
+                    <rect x="10.75" y="13" width="2.5" height="5" rx="1"/>
+                    <rect x="15.5" y="13" width="2.5" height="5" rx="1"/>
+                    <circle cx="9.5" cy="7.5" r="1.2" fill="#ffffff"/>
+                    <circle cx="14.5" cy="7.5" r="1.2" fill="#ffffff"/>
+                </svg>
+            </div>
+            <div class="tool-badge" title="CLI Loop">
+                <svg width="22" height="22" viewBox="0 0 24 24">
+                    <path d="M12 2C17.5 2 21 5.8 21 11.5C21 17.5 17.2 21.5 11.8 21.5C6.2 21.5 2.5 17.8 2.5 12C2.5 6.2 6.5 2 12 2Z" fill="#181a20"/>
+                    <path d="M8.5 9.5L11.5 12L8.5 14.5M12.5 14.5H15.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </div>
+            <div class="tool-badge" title="Memory Sphere">
+                <svg width="22" height="22" viewBox="0 0 24 24">
+                    <defs>
+                        <radialGradient id="emeraldOrb" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#6ee7b7"/>
+                            <stop offset="55%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#065f46"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="12" cy="12" r="9.5" fill="url(#emeraldOrb)"/>
+                    <path d="M7.5 8.5C8.5 6.8 10.2 6 12 6" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="section-heading-row">
+            <h1 class="section-heading" id="welcomeHeading">Hey, You're Back!</h1>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#16181d">
+                <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+            </svg>
+        </div>
+
+        <div class="prompt-wrapper">
+            <div class="peeking-minions" aria-hidden="true">
+                <div class="peek-bot" style="background: #ff7a1a;"><span></span><span></span></div>
+                <div class="peek-bot" style="background: #9b51e0;"><span></span><span></span></div>
+                <div class="peek-bot" style="background: #25b8f2;"><span></span><span></span></div>
+            </div>
+            <div class="prompt-box">
+                <input type="text" class="prompt-input" placeholder="Talk To Loop..." aria-label="Talk To Loop">
+                <div class="prompt-icons">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6e7382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9b51e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-heading-row" style="margin-bottom: 14px;">
+            <h2 class="section-heading">Loop Minions</h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#16181d">
+                <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+            </svg>
+        </div>
+
+        <div class="minions-row">
+            <button class="minion-trigger" data-bot-name="Opportunity Scout" aria-label="Open Opportunity Scout Sheet">
+                <svg width="50" height="50" viewBox="0 0 56 56">
+                    <circle cx="28" cy="28" r="24" fill="#14161c"/>
+                    <rect x="22" y="23" width="4" height="10" rx="2" fill="#ffffff"/>
+                    <rect x="30" y="23" width="4" height="10" rx="2" fill="#ffffff"/>
+                </svg>
+                <span class="minion-status-dot" style="background: #22c55e;"></span>
+            </button>
+
+            <button class="minion-trigger" data-bot-name="Contact Extractor" aria-label="Open Contact Extractor Sheet">
+                <svg width="52" height="52" viewBox="0 0 56 56">
+                    <path d="M28 4C32 4 34 7 38 7C42 7 45 10 45 14C45 18 49 20 49 24C49 28 46 31 46 35C46 39 43 43 39 43C35 43 32 47 28 47C24 47 21 43 17 43C13 43 10 39 10 35C10 31 7 28 7 24C7 20 11 18 11 14C11 10 14 7 18 7C22 7 24 4 28 4Z" fill="#14161c"/>
+                    <rect x="22" y="21" width="4" height="10" rx="2" fill="#ffffff"/>
+                    <rect x="30" y="21" width="4" height="10" rx="2" fill="#ffffff"/>
+                </svg>
+                <span class="minion-status-dot" style="background: #ff7a1a;"></span>
+            </button>
+
+            <button class="minion-trigger" data-bot-name="Auto-Apply Dispatcher" aria-label="Open Auto-Apply Dispatcher Sheet">
+                <svg width="50" height="50" viewBox="0 0 56 56">
+                    <rect x="6" y="7" width="44" height="42" rx="19" fill="#14161c"/>
+                    <rect x="22" y="23" width="4" height="10" rx="2" fill="#ffffff"/>
+                    <rect x="30" y="23" width="4" height="10" rx="2" fill="#ffffff"/>
+                </svg>
+                <span class="minion-status-dot" style="background: #9b51e0;"></span>
+            </button>
+
+            <button class="minion-add-btn" data-bot-name="New Loop Agent" aria-label="Summon New Loop Agent">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Card 1: Portfolio Design -->
+        <section class="project-card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Portfolio Design</div>
+                    <div class="card-subtitle">Tue 12, Oct 12:45 PM</div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#16181d">
+                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                </svg>
+            </div>
+
+            <div class="designer-stage">
+                <div class="selection-box">
+                    <span class="selection-handle sh-tl"></span>
+                    <span class="selection-handle sh-tr"></span>
+                    <span class="selection-handle sh-bl"></span>
+                    <span class="selection-handle sh-br"></span>
+                    <svg class="designer-cursor" width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" stroke="#14161c" stroke-width="2.2">
+                        <polygon points="3 3 10 21 13 13 21 10 3 3"/>
+                    </svg>
+                </div>
+
+                <div class="designer-tag">LOOP DESIGNER</div>
+
+                <div class="card-minion-badge minion-trigger" data-bot-name="Job Hunt Swarm" role="button" tabindex="0" aria-label="Inspect Job Hunt Swarm">
+                    <svg width="34" height="34" viewBox="0 0 56 56">
+                        <path d="M28 5C32 5 34 8 38 8C42 8 45 11 45 15C45 19 49 21 49 25C49 29 46 32 46 36C46 40 43 44 39 44C35 44 32 48 28 48C24 48 21 44 17 44C13 44 10 40 10 36C10 32 7 29 7 25C7 21 11 19 11 15C11 11 14 8 18 8C22 8 24 5 28 5Z" fill="#f5a623"/>
+                        <rect x="22" y="22" width="4" height="10" rx="2" fill="#14161c"/>
+                        <rect x="30" y="22" width="4" height="10" rx="2" fill="#14161c"/>
+                    </svg>
+                </div>
+
+                <div class="expand-corner-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#14161c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="9 6 18 6 18 15"/>
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- MCP Status Line -->
+        <div class="mcp-status-row">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="#14161c"/>
+                <rect x="9" y="9.5" width="2" height="5" rx="1" fill="#ffffff"/>
+                <rect x="13" y="9.5" width="2" height="5" rx="1" fill="#ffffff"/>
+            </svg>
+            <svg width="20" height="17" viewBox="0 0 24 20" fill="#d97757">
+                <rect x="4" y="2" width="16" height="11" rx="2"/>
+                <rect x="1" y="5" width="3" height="5" rx="1"/>
+                <rect x="20" y="5" width="3" height="5" rx="1"/>
+                <rect x="6" y="13" width="2.5" height="5" rx="1"/>
+                <rect x="10.75" y="13" width="2.5" height="5" rx="1"/>
+                <rect x="15.5" y="13" width="2.5" height="5" rx="1"/>
+            </svg>
+            <svg width="14" height="18" viewBox="0 0 38 57" fill="none">
+                <path d="M19 28.5A9.5 9.5 0 1 1 28.5 19 9.5 9.5 0 0 1 19 28.5Z" fill="#1ABCFE"/>
+                <path d="M9.5 47.5A9.5 9.5 0 0 1 19 38v9.5a9.5 9.5 0 0 1-9.5 0Z" fill="#0ACF83"/>
+                <path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19Z" fill="#FF7262"/>
+                <path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5Z" fill="#F24E1E"/>
+                <path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5Z" fill="#A259FF"/>
+            </svg>
+            <span>Scanning Greenhouse & Wellfound . . .</span>
+        </div>
+
+        <!-- Card 2: Activity & Outbound Email Stack -->
+        <section class="project-card">
+            <div class="card-header" style="margin-bottom: 12px;">
+                <div>
+                    <div class="card-title">Agent Activity & Emails</div>
+                    <div class="card-subtitle">Outbound queue & manual sign-offs</div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#16181d">
+                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                </svg>
+            </div>
+
+            <div class="activity-filter-bar" id="activityFilterBar" role="tablist" aria-label="Filter email activity">
+                <button type="button" class="activity-pill-filter is-active" data-filter="all">All</button>
+                <button type="button" class="activity-pill-filter" data-filter="manual">Manual</button>
+                <button type="button" class="activity-pill-filter" data-filter="auto">Auto-Sent</button>
+                <button type="button" class="activity-pill-filter" data-filter="reply">Replies</button>
+            </div>
+
+            <div class="email-activity-stack" id="emailActivityStack"></div>
+        </section>
+
+        <!-- Card 3: Autonomous Career Swarm -->
+        <section class="project-card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Career Node Pipeline</div>
+                    <div class="card-subtitle">Tue 12, Oct 01:12 PM</div>
+                </div>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#16181d">
+                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                </svg>
+            </div>
+            <p style="font-size: 13.5px; line-height: 1.55; color: #5b606e;">
+                Tap any Loop Minion above to watch Scout, Extractor, and Dispatcher crawl job nodes, score role fit, extract recruiter contacts, and file manual follow-ups.
+            </p>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         BOTTOM-LEFT FLAT LIQUID-GLASS REFRACTED FLOATING PILL
+         ========================================================= -->
+    <div class="liquid-toolbar-wrapper" id="toolbar">
+        <div class="glass-refraction-base" id="glassBase"></div>
+        <div class="glass-refraction-satellite" id="glassSatellite"></div>
+
+        <svg class="liquid-svg" viewBox="-22 -22 268 96">
+            <g filter="url(#aggressive-liquid-goo)">
+                <rect id="liquidBasePill" x="0" y="4" width="134" height="44" rx="22" fill="rgba(247, 248, 250, 0.58)" />
+                <ellipse id="liquidNeck" cx="106" cy="26" rx="12" ry="11" fill="rgba(245, 140, 163, 0.78)" opacity="0" />
+                <circle id="liquidDroplet" cx="112" cy="26" r="22" fill="rgba(247, 248, 250, 0.58)" />
+            </g>
+        </svg>
+
+        <div class="controls-layer">
+            <button class="action-btn btn-inbox" id="btnInbox" data-slot="0" aria-label="Archive or Inbox">
+                <div class="roulette-viewport">
+                    <div class="roulette-slot" id="slotIcon0"></div>
+                </div>
+            </button>
+
+            <button class="action-btn btn-attach" id="btnAttach" data-slot="1" aria-label="Attach File">
+                <div class="roulette-viewport">
+                    <div class="roulette-slot" id="slotIcon1"></div>
+                </div>
+            </button>
+
+            <button class="action-btn btn-morph" id="btnMorph" data-slot="2" style="--morph-x: 90px; transform: translate3d(90px, 0, 0);" aria-label="Toggle Delete Mode">
+                <div class="morph-icon-container roulette-viewport">
+                    <div class="roulette-slot" id="iconFolder"></div>
+                    <svg id="iconTrash" class="icon-svg" style="stroke: #ffffff; opacity: 0; transform: scale(0.4) rotate(-25deg);" viewBox="0 0 24 24">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        <line x1="10" y1="11" x2="10" y2="17" />
+                        <line x1="14" y1="11" x2="14" y2="17" />
+                    </svg>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ARCHITECTURAL iOS BOTTOM SHEET: JOB NODE STREAM & AGENTS
+         ========================================================= -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <aside class="ios-bottom-sheet" id="botBottomSheet" role="dialog" aria-modal="true" aria-label="Autonomous Job Agent Stream">
+        <div class="sheet-minimal-header" id="sheetGrabZone">
+            <div class="sheet-grabber" id="sheetCloseGrabber" title="Close Sheet"></div>
+            <div class="shimmer-status-bar">
+                <span class="shimmer-status-text" id="globalShimmerStatus">Scanning boards...</span>
+                <span class="live-telemetry-micro" id="sentCounterBadge">2 auto-sent</span>
+            </div>
+        </div>
+
+        <div class="sheet-viewport" id="sheetViewport">
+            <div class="rising-document-track" id="risingDocTrack">
+                <div class="bots-stage-overlay" id="botsStage"></div>
+                <article class="bot-reading-copy" id="botReadingCopy"></article>
+            </div>
+        </div>
+
+        <!-- Compact Manual Filing Backlog Dock -->
+        <div class="manual-filing-dock">
+            <div class="manual-dock-info">
+                <span class="manual-count-badge" id="manualCountBadge">1</span>
+                <span class="manual-dock-label" id="manualDockLabel">Manual queue: Figma Systems Lead</span>
+            </div>
+            <button class="manual-approve-btn" id="manualApproveBtn">File Next</button>
+        </div>
+    </aside>
+
+    <script>
+        (() => {
+            /* =========================================================
+               PART 0: PROGRESSIVE SIGNUP FLOW
+               ========================================================= */
+            const signupOverlay = document.getElementById('signupOverlay');
+            const signupKicker = document.getElementById('signupKicker');
+            const signupTitle = document.getElementById('signupTitle');
+            const signupError = document.getElementById('signupError');
+            const signupBackBtn = document.getElementById('signupBackBtn');
+            const signupNextBtn = document.getElementById('signupNextBtn');
+            const signupDots = Array.from(document.querySelectorAll('#signupDots .signup-dot'));
+            const signupPanes = Array.from(document.querySelectorAll('.signup-step-pane'));
+            const welcomeHeading = document.getElementById('welcomeHeading');
+
+            const SIGNUP_STEPS = [
+                {
+                    title: "What's your name?",
+                    input: document.getElementById('inputName'),
+                    validate: (v) => v.trim().length >= 2 ? '' : 'Please enter your name.'
+                },
+                {
+                    title: "Your Twitter handle?",
+                    input: document.getElementById('inputTwitter'),
+                    validate: (v) => v.replace(/^@/, '').trim().length >= 2 ? '' : 'Enter a valid handle.'
+                },
+                {
+                    title: "What's your email?",
+                    input: document.getElementById('inputEmail'),
+                    validate: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Enter a valid email address.'
+                },
+                {
+                    title: "Create a password",
+                    input: document.getElementById('inputPassword'),
+                    validate: (v) => v.length >= 6 ? '' : 'Use at least 6 characters.'
+                }
+            ];
+
+            let currentSignupStep = 0;
+
+            function renderSignupStep() {
+                signupKicker.textContent = `Step ${currentSignupStep + 1} of ${SIGNUP_STEPS.length}`;
+                signupTitle.textContent = SIGNUP_STEPS[currentSignupStep].title;
+                signupError.textContent = '';
+
+                signupPanes.forEach((pane, idx) => {
+                    pane.classList.toggle('is-current', idx === currentSignupStep);
+                });
+
+                signupDots.forEach((dot, idx) => {
+                    dot.classList.toggle('is-active', idx === currentSignupStep);
+                    dot.classList.toggle('is-done', idx < currentSignupStep);
+                });
+
+                signupBackBtn.classList.toggle('is-invisible', currentSignupStep === 0);
+                signupNextBtn.textContent = currentSignupStep === SIGNUP_STEPS.length - 1 ? 'Enter LOOP' : 'Continue';
+
+                setTimeout(() => {
+                    SIGNUP_STEPS[currentSignupStep].input.focus();
+                }, 80);
+            }
+
+            function advanceSignup() {
+                const step = SIGNUP_STEPS[currentSignupStep];
+                const value = step.input.value;
+                const err = step.validate(value);
+
+                if (err) {
+                    signupError.textContent = err;
+                    step.input.focus();
+                    return;
+                }
+
+                if (currentSignupStep < SIGNUP_STEPS.length - 1) {
+                    currentSignupStep++;
+                    renderSignupStep();
+                } else {
+                    const firstName = SIGNUP_STEPS[0].input.value.trim().split(/\s+/)[0];
+                    if (welcomeHeading && firstName) {
+                        welcomeHeading.textContent = `Hey, ${firstName}!`;
+                    }
+                    signupOverlay.classList.add('is-hidden');
+                }
+            }
+
+            signupNextBtn.addEventListener('click', advanceSignup);
+            signupBackBtn.addEventListener('click', () => {
+                if (currentSignupStep > 0) {
+                    currentSignupStep--;
+                    renderSignupStep();
+                }
+            });
+
+            SIGNUP_STEPS.forEach((step) => {
+                step.input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        advanceSignup();
+                    }
+                });
+            });
+
+            /* =========================================================
+               PART A: FLAT LIQUID-GLASS REFRACTED PILL + 90s ROULETTE
+               ========================================================= */
+            const toolbar = document.getElementById('toolbar');
+            const liquidBasePill = document.getElementById('liquidBasePill');
+            const liquidNeck = document.getElementById('liquidNeck');
+            const liquidDroplet = document.getElementById('liquidDroplet');
+            const glassBase = document.getElementById('glassBase');
+            const glassSatellite = document.getElementById('glassSatellite');
+            const btnMorph = document.getElementById('btnMorph');
+            const btnInbox = document.getElementById('btnInbox');
+            const btnAttach = document.getElementById('btnAttach');
+            const iconFolder = document.getElementById('iconFolder');
+            const iconTrash = document.getElementById('iconTrash');
+
+            const ICON_BANKS = [
+                [
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+                ],
+                [
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>`
+                ],
+                [
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M12 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v3.5"/><circle cx="17.5" cy="16.5" r="4.5" fill="#14161c" stroke="none"/><path d="M17.5 14.5v4M15.5 16.5h4" stroke="#ffffff" stroke-width="1.8"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="9" y1="14" x2="15" y2="14"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+                    `<svg class="icon-svg icon-dark" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`
+                ]
+            ];
+
+            const slotElements = [
+                document.getElementById('slotIcon0'),
+                document.getElementById('slotIcon1'),
+                iconFolder
+            ];
+            const slotIndices = [0, 0, 0];
+            slotElements.forEach((el, idx) => { el.innerHTML = ICON_BANKS[idx][0]; });
+
+            let isSeparated = false;
+            let animFrameId = null;
+
+            const POS_UNIFIED_X = 112;
+            const POS_SEPARATED_X = 154;
+            const BASE_WIDTH_UNIFIED = 134;
+            const BASE_WIDTH_SEPARATED = 92;
+
+            let state = {
+                dropletX: POS_UNIFIED_X,
+                velocity: 0,
+                targetX: POS_UNIFIED_X,
+                baseWidth: BASE_WIDTH_UNIFIED,
+                baseVel: 0,
+                lastTime: performance.now()
+            };
+
+            function lerpColorAlpha(c1, c2, t, alpha) {
+                const clamped = Math.max(0, Math.min(1, t));
+                const r = Math.round(c1[0] + (c2[0] - c1[0]) * clamped);
+                const g = Math.round(c1[1] + (c2[1] - c1[1]) * clamped);
+                const b = Math.round(c1[2] + (c2[2] - c1[2]) * clamped);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+
+            const RGB_GLASS_WHITE = [247, 248, 250];
+            const RGB_ROSE_MID = [239, 134, 158];
+            const RGB_CRIMSON = [227, 27, 70];
+
+            function toggleLiquidState(forceState = null) {
+                isSeparated = forceState !== null ? forceState : !isSeparated;
+                state.targetX = isSeparated ? POS_SEPARATED_X : POS_UNIFIED_X;
+                state.velocity += isSeparated ? 290 : -330;
+
+                if (!animFrameId) {
+                    state.lastTime = performance.now();
+                    animFrameId = requestAnimationFrame(stepPhysics);
+                }
+            }
+
+            function stepPhysics(now) {
+                const dt = Math.min((now - state.lastTime) / 1000, 0.032);
+                state.lastTime = now;
+
+                const rawDist = (state.dropletX - POS_UNIFIED_X) / (POS_SEPARATED_X - POS_UNIFIED_X);
+                let stiffness = 260;
+                let damping = 16.5;
+
+                if (isSeparated && rawDist > 0.45 && rawDist < 0.85) {
+                    stiffness = 380;
+                } else if (!isSeparated && rawDist < 0.55 && rawDist > 0.1) {
+                    stiffness = 410;
+                    damping = 18;
+                }
+
+                const displacement = state.targetX - state.dropletX;
+                const accel = (displacement * stiffness) + (-state.velocity * damping);
+                state.velocity += accel * dt;
+                state.dropletX += state.velocity * dt;
+
+                let targetBaseWidth = isSeparated ? BASE_WIDTH_SEPARATED : BASE_WIDTH_UNIFIED;
+                if (rawDist > 0.02 && rawDist < 0.62) {
+                    targetBaseWidth += Math.sin((rawDist / 0.62) * Math.PI) * 16;
+                }
+
+                const baseDisplacement = targetBaseWidth - state.baseWidth;
+                state.baseVel += (baseDisplacement * 310 - state.baseVel * 19) * dt;
+                state.baseWidth += state.baseVel * dt;
+
+                const bridgeActivity = Math.max(0, Math.sin(Math.max(0, Math.min(1, rawDist / 0.78)) * Math.PI));
+                const baseRightEdge = state.baseWidth - 18;
+                const neckCenterX = (baseRightEdge + state.dropletX) * 0.5;
+                const span = Math.max(0, state.dropletX - baseRightEdge);
+
+                const neckRx = Math.max(4, span * 0.52);
+                const neckRy = Math.max(3, 14.5 * Math.pow(bridgeActivity, 0.85));
+
+                const colorT = Math.max(0, Math.min(1, rawDist * 1.25));
+                const dropletAlpha = 0.58 + colorT * 0.34;
+                const dropletColor = colorT < 0.5
+                    ? lerpColorAlpha(RGB_GLASS_WHITE, RGB_ROSE_MID, colorT * 2, dropletAlpha)
+                    : lerpColorAlpha(RGB_ROSE_MID, RGB_CRIMSON, (colorT - 0.5) * 2, dropletAlpha);
+
+                const neckColor = lerpColorAlpha([246, 175, 192], RGB_CRIMSON, Math.min(1, rawDist * 1.1), 0.75);
+
+                liquidBasePill.setAttribute('width', state.baseWidth.toFixed(2));
+                liquidDroplet.setAttribute('cx', state.dropletX.toFixed(2));
+                liquidDroplet.setAttribute('fill', dropletColor);
+
+                const speedStretch = Math.min(2.4, Math.abs(state.velocity) * 0.0045);
+                liquidDroplet.setAttribute('r', (22 - speedStretch * 0.4).toFixed(2));
+
+                if (bridgeActivity > 0.02) {
+                    liquidNeck.setAttribute('opacity', Math.min(1, bridgeActivity * 1.6).toFixed(3));
+                    liquidNeck.setAttribute('cx', neckCenterX.toFixed(2));
+                    liquidNeck.setAttribute('rx', neckRx.toFixed(2));
+                    liquidNeck.setAttribute('ry', neckRy.toFixed(2));
+                    liquidNeck.setAttribute('fill', neckColor);
+                } else {
+                    liquidNeck.setAttribute('opacity', '0');
+                }
+
+                const btnOffsetX = state.dropletX - 22;
+                btnMorph.style.setProperty('--morph-x', `${btnOffsetX.toFixed(2)}px`);
+                if (!btnMorph.classList.contains('is-long-pressing') && !toolbar.classList.contains('toolbar-pressing')) {
+                    btnMorph.style.transform = `translate3d(${btnOffsetX.toFixed(2)}px, 0, 0)`;
+                }
+
+                glassBase.style.width = `${state.baseWidth.toFixed(1)}px`;
+                const satVisibility = Math.max(0, Math.min(1, (rawDist - 0.35) / 0.55));
+                glassSatellite.style.transform = `translate3d(${btnOffsetX.toFixed(2)}px, 0, 0)`;
+                glassSatellite.style.opacity = satVisibility.toFixed(3);
+
+                const folderOpacity = Math.max(0, 1 - rawDist * 2.1);
+                const folderScale = 1 - Math.min(0.6, rawDist * 0.7);
+                const folderRot = rawDist * 25;
+                iconFolder.style.opacity = folderOpacity.toFixed(3);
+                iconFolder.style.transform = `scale(${folderScale.toFixed(3)}) rotate(${folderRot.toFixed(1)}deg)`;
+
+                const trashOpacity = Math.max(0, (rawDist - 0.42) / 0.58);
+                const trashScale = 0.45 + Math.min(0.55, Math.max(0, rawDist - 0.3) * 0.8);
+                const trashRot = (1 - Math.min(1, rawDist)) * -25;
+                iconTrash.style.opacity = trashOpacity.toFixed(3);
+                iconTrash.style.transform = `scale(${trashScale.toFixed(3)}) rotate(${trashRot.toFixed(1)}deg)`;
+
+                const isSettled =
+                    Math.abs(state.targetX - state.dropletX) < 0.08 &&
+                    Math.abs(state.velocity) < 0.5 &&
+                    Math.abs(targetBaseWidth - state.baseWidth) < 0.08 &&
+                    Math.abs(state.baseVel) < 0.5;
+
+                if (!isSettled) {
+                    animFrameId = requestAnimationFrame(stepPhysics);
+                } else {
+                    state.dropletX = state.targetX;
+                    state.baseWidth = isSeparated ? BASE_WIDTH_SEPARATED : BASE_WIDTH_UNIFIED;
+                    liquidDroplet.setAttribute('cx', state.dropletX);
+                    liquidDroplet.setAttribute('r', '22');
+                    liquidDroplet.setAttribute('fill', isSeparated ? 'rgba(227, 27, 70, 0.92)' : 'rgba(247, 248, 250, 0.58)');
+                    liquidBasePill.setAttribute('width', state.baseWidth);
+                    liquidNeck.setAttribute('opacity', '0');
+                    const finalOffset = state.dropletX - 22;
+                    btnMorph.style.setProperty('--morph-x', `${finalOffset}px`);
+                    if (!btnMorph.classList.contains('is-long-pressing') && !toolbar.classList.contains('toolbar-pressing')) {
+                        btnMorph.style.transform = `translate3d(${finalOffset}px, 0, 0)`;
+                    }
+                    glassBase.style.width = `${state.baseWidth}px`;
+                    animFrameId = null;
+                }
+            }
+
+            // 90s Mechanical Roulette Icon Spin
+            const slotSpinning = [false, false, false];
+            function trigger90sRouletteSpin(slotIdx, direction) {
+                if (slotSpinning[slotIdx]) return;
+                slotSpinning[slotIdx] = true;
+
+                const targetEl = (slotIdx === 2 && isSeparated) ? iconTrash : slotElements[slotIdx];
+                const bank = ICON_BANKS[slotIdx];
+                const isRedTrashMode = (slotIdx === 2 && isSeparated);
+                const stepDir = (direction === 'right' || direction === 'down') ? 1 : -1;
+                const isHorizontal = (direction === 'left' || direction === 'right');
+                const totalFlips = 7;
+                const duration = 640;
+                const startTime = performance.now();
+                let lastTick = -1;
+                const btnEl = [btnInbox, btnAttach, btnMorph][slotIdx];
+
+                function animateRoulette(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(1, elapsed / duration);
+                    let eased;
+                    if (progress < 0.78) {
+                        const p = progress / 0.78;
+                        eased = (1 - Math.pow(1 - p, 2.2)) * 0.92;
+                    } else {
+                        const p = (progress - 0.78) / 0.22;
+                        const overshoot = Math.sin(p * Math.PI) * 0.14 * (1 - p);
+                        eased = 0.92 + p * 0.08 + overshoot;
+                    }
+
+                    const currentPosition = eased * totalFlips;
+                    const currentTick = Math.floor(currentPosition);
+                    const phase = currentPosition - currentTick;
+
+                    if (currentTick !== lastTick && !isRedTrashMode) {
+                        lastTick = currentTick;
+                        const previewIdx = ((slotIndices[slotIdx] + stepDir * currentTick) % bank.length + bank.length) % bank.length;
+                        targetEl.innerHTML = bank[previewIdx];
+                    }
+
+                    const facetAngle = ((phase < 0.5 ? phase : phase - 1) * 180) * stepDir;
+                    const blurAmount = progress < 0.72 ? Math.sin(progress * Math.PI) * 2.4 : 0;
+
+                    if (isHorizontal) {
+                        const translateX = Math.sin((facetAngle * Math.PI) / 180) * 8;
+                        targetEl.style.transform = `translateX(${translateX.toFixed(2)}px) rotateY(${facetAngle.toFixed(1)}deg)`;
+                    } else {
+                        const translateY = Math.sin((facetAngle * Math.PI) / 180) * 8;
+                        const rotX = direction === 'down' ? -facetAngle : facetAngle;
+                        targetEl.style.transform = `translateY(${translateY.toFixed(2)}px) rotateX(${rotX.toFixed(1)}deg)`;
+                    }
+
+                    targetEl.style.filter = blurAmount > 0.1 ? `blur(${blurAmount.toFixed(2)}px)` : 'none';
+
+                    const nudge = Math.sin(progress * Math.PI * 3) * (1 - progress) * 3 * stepDir;
+                    if (btnEl.classList.contains('is-long-pressing')) {
+                        const baseX = slotIdx === 2 ? `${state.dropletX - 22}px` : '0px';
+                        const nx = isHorizontal ? nudge : 0;
+                        const ny = !isHorizontal ? nudge : 0;
+                        btnEl.style.transform = `translate3d(calc(${baseX} + ${nx.toFixed(1)}px), ${ny.toFixed(1)}px, 0) scale(1.34)`;
+                    }
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animateRoulette);
+                    } else {
+                        if (!isRedTrashMode) {
+                            slotIndices[slotIdx] = ((slotIndices[slotIdx] + stepDir) % bank.length + bank.length) % bank.length;
+                            targetEl.innerHTML = bank[slotIndices[slotIdx]];
+                        }
+                        targetEl.style.transform = isRedTrashMode ? 'scale(1) rotate(0deg)' : 'none';
+                        targetEl.style.filter = 'none';
+                        if (btnEl.classList.contains('is-long-pressing')) {
+                            btnEl.style.transform = '';
+                        }
+                        slotSpinning[slotIdx] = false;
+                    }
+                }
+                requestAnimationFrame(animateRoulette);
+            }
+
+            const LONG_PRESS_MS = 320;
+            const SWIPE_THRESHOLD_PX = 24;
+
+            function bindGestures(btnEl, slotIdx, onClickAction) {
+                let pressTimer = null;
+                let isLongPressActive = false;
+                let pointerDown = false;
+                let startX = 0;
+                let startY = 0;
+                let swipeTriggered = false;
+
+                function enterLongPress() {
+                    isLongPressActive = true;
+                    toolbar.classList.add('toolbar-pressing');
+                    btnEl.classList.add('is-long-pressing');
+                    if (navigator.vibrate) navigator.vibrate(14);
+                }
+
+                function exitLongPress() {
+                    clearTimeout(pressTimer);
+                    pressTimer = null;
+                    if (isLongPressActive) {
+                        toolbar.classList.remove('toolbar-pressing');
+                        btnEl.classList.remove('is-long-pressing');
+                        if (slotIdx === 2) {
+                            btnMorph.style.transform = `translate3d(${(state.dropletX - 22).toFixed(2)}px, 0, 0)`;
+                        }
+                    }
+                    isLongPressActive = false;
+                    pointerDown = false;
+                }
+
+                btnEl.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+                    pointerDown = true;
+                    isLongPressActive = false;
+                    swipeTriggered = false;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    btnEl.setPointerCapture(e.pointerId);
+
+                    pressTimer = setTimeout(() => {
+                        if (pointerDown) enterLongPress();
+                    }, LONG_PRESS_MS);
+                });
+
+                btnEl.addEventListener('pointermove', (e) => {
+                    if (!pointerDown || !isLongPressActive || swipeTriggered) return;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    const absX = Math.abs(dx);
+                    const absY = Math.abs(dy);
+
+                    if (Math.max(absX, absY) >= SWIPE_THRESHOLD_PX) {
+                        swipeTriggered = true;
+                        const direction = absX > absY ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+                        trigger90sRouletteSpin(slotIdx, direction);
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        setTimeout(() => { swipeTriggered = false; }, 260);
+                    }
+                });
+
+                btnEl.addEventListener('pointerup', () => {
+                    const wasLongPress = isLongPressActive;
+                    const hadPointer = pointerDown;
+                    exitLongPress();
+                    if (hadPointer && !wasLongPress) onClickAction();
+                });
+
+                btnEl.addEventListener('pointercancel', exitLongPress);
+                btnEl.addEventListener('contextmenu', (e) => e.preventDefault());
+            }
+
+            bindGestures(btnInbox, 0, () => {
+                if (isSeparated) toggleLiquidState(false);
+                else {
+                    state.velocity = 95;
+                    if (!animFrameId) { state.lastTime = performance.now(); animFrameId = requestAnimationFrame(stepPhysics); }
+                }
+            });
+
+            bindGestures(btnAttach, 1, () => {
+                if (isSeparated) toggleLiquidState(false);
+                else {
+                    state.velocity = 95;
+                    if (!animFrameId) { state.lastTime = performance.now(); animFrameId = requestAnimationFrame(stepPhysics); }
+                }
+            });
+
+            bindGestures(btnMorph, 2, () => toggleLiquidState());
+
+            /* =========================================================
+               PART B: AUTONOMOUS JOB OPPORTUNITY NODE STREAM & AGENTS
+               ========================================================= */
+            const sheetBackdrop = document.getElementById('sheetBackdrop');
+            const botBottomSheet = document.getElementById('botBottomSheet');
+            const sheetCloseGrabber = document.getElementById('sheetCloseGrabber');
+            const globalShimmerStatus = document.getElementById('globalShimmerStatus');
+            const sentCounterBadge = document.getElementById('sentCounterBadge');
+            const manualCountBadge = document.getElementById('manualCountBadge');
+            const manualDockLabel = document.getElementById('manualDockLabel');
+            const manualApproveBtn = document.getElementById('manualApproveBtn');
+            const sheetViewport = document.getElementById('sheetViewport');
+            const risingDocTrack = document.getElementById('risingDocTrack');
+            const botReadingCopy = document.getElementById('botReadingCopy');
+            const botsStage = document.getElementById('botsStage');
+
+            let autoSentCount = 2;
+            const manualBacklog = ['Figma Systems Lead'];
+
+            function updateTelemetryUI() {
+                sentCounterBadge.textContent = `${autoSentCount} auto-sent`;
+                manualCountBadge.textContent = `${manualBacklog.length}`;
+                manualCountBadge.classList.remove('is-bumped');
+                void manualCountBadge.offsetWidth;
+                manualCountBadge.classList.add('is-bumped');
+                if (manualBacklog.length > 0) {
+                    manualDockLabel.textContent = `Manual queue: ${manualBacklog[0]}`;
+                    manualApproveBtn.textContent = 'File Next';
+                    manualApproveBtn.style.opacity = '1';
+                } else {
+                    manualDockLabel.textContent = 'Manual filing queue clear';
+                    manualApproveBtn.textContent = 'Synced ✓';
+                    manualApproveBtn.style.opacity = '0.55';
+                }
+            }
+
+            manualApproveBtn.addEventListener('click', () => {
+                if (manualBacklog.length > 0) {
+                    const filed = manualBacklog.shift();
+                    autoSentCount++;
+                    globalShimmerStatus.textContent = `Filed ${filed}...`;
+                    updateTelemetryUI();
+                }
+            });
+
+            // Interleaved narrative + structured Job Opportunity Nodes
+            const STREAM_TOKENS = [
+                "Scanning",
+                {
+                    type: "thumb",
+                    svg: `<svg width="100%" height="100%" viewBox="0 0 24 20"><rect width="24" height="20" fill="#ecfdf5"/><circle cx="12" cy="10" r="6" fill="#10b981"/></svg>`
+                },
+                "greenhouse.io", "and", "wellfound", "for", "high-fit", "product", "design", "roles:",
+                {
+                    type: "jobNode",
+                    id: "node-linear",
+                    company: "Linear",
+                    badgeBg: "#5e6ad2",
+                    initials: "LN",
+                    role: "Staff Product Designer",
+                    comp: "$215k – $245k · Remote",
+                    score: "98% Fit",
+                    contact: "karri@linear.app",
+                    mode: "auto"
+                },
+                "Extracted", "direct", "design", "founder", "contact",
+                {
+                    type: "link",
+                    label: "karri@linear.app",
+                    kicker: "Contact Verified · MX OK",
+                    title: "Karri Saarinen · Co-Founder",
+                    meta: "Tailored portfolio deck attached"
+                },
+                "and", "dispatched", "personalized", "application", "packet.", "Next", "cluster", "indexed:",
+                {
+                    type: "jobNode",
+                    id: "node-vercel",
+                    company: "Vercel",
+                    badgeBg: "#111318",
+                    initials: "▲",
+                    role: "Design Engineer, AI SDK",
+                    comp: "$200k – $235k · SF / Remote",
+                    score: "95% Fit",
+                    contact: "rauno@vercel.com",
+                    mode: "auto"
+                },
+                "Benchmarking", "interaction", "craft",
+                {
+                    type: "thumb",
+                    svg: `<svg width="100%" height="100%" viewBox="0 0 24 20"><rect width="24" height="20" fill="#eef4ff"/><rect x="5" y="4" width="14" height="12" fill="none" stroke="#2b8cff" stroke-width="2"/></svg>`
+                },
+                "against", "your", "LOOP", "liquid", "physics", "prototype.", "Flagged", "custom", "essay", "prompt:",
+                {
+                    type: "jobNode",
+                    id: "node-anthropic",
+                    company: "Anthropic",
+                    badgeBg: "#d97757",
+                    initials: "AN",
+                    role: "Product Designer, Claude UI",
+                    comp: "$240k – $285k · SF",
+                    score: "96% Fit",
+                    contact: "talent-design@anthropic.com",
+                    mode: "manual"
+                },
+                "Routing",
+                {
+                    type: "link",
+                    label: "q2-essay.draft",
+                    kicker: "Manual Filing Packet",
+                    title: "2 Custom Prompts Pre-Filled",
+                    meta: "Queued for 1-tap human signoff"
+                },
+                "into", "manual", "backlog", "while", "continuing", "live", "outbound", "sweep."
+            ];
+
+            let wordCounter = 0;
+            botReadingCopy.innerHTML = STREAM_TOKENS.map((token) => {
+                if (typeof token === 'string') {
+                    const html = `<span class="read-word" data-widx="${wordCounter}">${token}</span>`;
+                    wordCounter++;
+                    return html;
+                }
+                if (token.type === 'thumb') {
+                    const html = `<span class="read-word inline-data-thumb" data-widx="${wordCounter}" data-special="thumb">${token.svg}</span>`;
+                    wordCounter++;
+                    return html;
+                }
+                if (token.type === 'link') {
+                    const html = `<span class="read-word inline-link-anchor" data-widx="${wordCounter}" data-special="link"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>${token.label}<span class="gooey-link-preview"><span class="preview-card-kicker">${token.kicker}</span><span class="preview-card-title">${token.title}</span><span class="preview-card-meta">${token.meta}</span></span></span>`;
+                    wordCounter++;
+                    return html;
+                }
+                if (token.type === 'jobNode') {
+                    const html = `
+                        <span class="read-word job-node-wrapper" data-widx="${wordCounter}" data-special="jobNode" data-mode="${token.mode}" data-role="${token.company} ${token.role}" data-contact="${token.contact}">
+                            <span class="job-node-card">
+                                <span class="job-node-top">
+                                    <span class="job-company-cluster">
+                                        <span class="job-co-mark" style="background:${token.badgeBg};">${token.initials}</span>
+                                        <span class="job-role-title">${token.role}</span>
+                                    </span>
+                                    <span class="job-match-pill">${token.score}</span>
+                                </span>
+                                <span class="job-node-meta">
+                                    <span>${token.company} · ${token.comp}</span>
+                                </span>
+                                <span class="job-pipeline-pills">
+                                    <span class="pipe-chip" data-stage="score">Score</span>
+                                    <span class="pipe-chip" data-stage="contact">${token.contact}</span>
+                                    <span class="pipe-chip" data-stage="action">${token.mode === 'auto' ? 'Auto-Apply' : 'Manual File'}</span>
+                                </span>
+                            </span>
+                        </span>
+                    `;
+                    wordCounter++;
+                    return html;
+                }
+                return '';
+            }).join(' ');
+
+            const wordSpans = Array.from(botReadingCopy.querySelectorAll('.read-word'));
+
+            const GLOBAL_STATUSES = [
+                'Scanning boards...',
+                'Scoring role fit...',
+                'Extracting contacts...',
+                'Filing applications...'
+            ];
+            let globalStatusIdx = 0;
+            let globalStatusTimer = 2.6;
+
+            // Three Specialized Autonomous Job Agents
+            const READER_BOTS = [
+                {
+                    id: 'bot-scout',
+                    roleName: 'Scout',
+                    color: '#f5a623',
+                    eyeColor: '#14161c',
+                    shape: 'wavy',
+                    hlClass: 'hl-amber',
+                    wordIdx: 0,
+                    baseSpeed: 2.0,
+                    x: 36, y: 24,
+                    vx: 0, vy: 0,
+                    bubbles: ['98% fit scored', 'Comp verified', 'Role indexed'],
+                    bubbleTimer: 1.7,
+                    searchPauseRemaining: 0,
+                    searchDelayQueue: 0
+                },
+                {
+                    id: 'bot-extractor',
+                    roleName: 'Extractor',
+                    color: '#9b51e0',
+                    eyeColor: '#ffffff',
+                    shape: 'round',
+                    hlClass: 'hl-purple',
+                    wordIdx: 8,
+                    baseSpeed: 1.95,
+                    x: 110, y: 68,
+                    vx: 0, vy: 0,
+                    bubbles: ['Founder email found', 'DM handle linked', 'Contact saved'],
+                    bubbleTimer: 2.5,
+                    searchPauseRemaining: 0,
+                    searchDelayQueue: 0
+                },
+                {
+                    id: 'bot-dispatcher',
+                    roleName: 'Dispatcher',
+                    color: '#25b8f2',
+                    eyeColor: '#14161c',
+                    shape: 'squircle',
+                    hlClass: 'hl-cyan',
+                    wordIdx: 15,
+                    baseSpeed: 1.95,
+                    x: 74, y: 116,
+                    vx: 0, vy: 0,
+                    bubbles: ['Packet dispatched', 'Filed to manual', 'Resume tailored'],
+                    bubbleTimer: 3.1,
+                    searchPauseRemaining: 0,
+                    searchDelayQueue: 0
+                }
+            ];
+
+            READER_BOTS.forEach((bot) => {
+                const el = document.createElement('div');
+                el.className = 'liquid-reader-bot';
+                const bodyPath = bot.shape === 'wavy'
+                    ? `<path d="M15 2C17.5 2 19 3.8 21.5 3.8C24 3.8 26 5.8 26 8.3C26 10.8 28.5 12 28.5 14.5C28.5 17 26.5 18.8 26.5 21.2C26.5 23.6 24.5 25.5 22 25.5C19.5 25.5 17.5 27.5 15 27.5C12.5 27.5 10.5 25.5 8 25.5C5.5 25.5 3.5 23.6 3.5 21.2C3.5 18.8 1.5 17 1.5 14.5C1.5 12 4 10.8 4 8.3C4 5.8 6 3.8 8.5 3.8C11 3.8 12.5 2 15 2Z" fill="${bot.color}"/>`
+                    : bot.shape === 'squircle'
+                    ? `<rect x="2" y="3" width="26" height="23" rx="10" fill="${bot.color}"/>`
+                    : `<circle cx="15" cy="14.5" r="12.5" fill="${bot.color}"/>`;
+
+                el.innerHTML = `
+                    <div class="bot-head-goo-pill">
+                        <span class="bot-head-goo-text">Searching...</span>
+                    </div>
+                    <svg class="bot-body-svg" viewBox="0 0 30 29">
+                        ${bodyPath}
+                        <g class="bot-eyes-group">
+                            <rect x="11" y="11.5" width="2.6" height="6" rx="1.3" fill="${bot.eyeColor}"/>
+                            <rect x="16.4" y="11.5" width="2.6" height="6" rx="1.3" fill="${bot.eyeColor}"/>
+                        </g>
+                    </svg>
+                `;
+                botsStage.appendChild(el);
+                bot.el = el;
+                bot.eyesEl = el.querySelector('.bot-eyes-group');
+                bot.headPillEl = el.querySelector('.bot-head-goo-pill');
+                bot.headTextEl = el.querySelector('.bot-head-goo-text');
+            });
+
+            let sheetOpen = false;
+            let botLoopId = null;
+            let lastBotTime = performance.now();
+            let trackOffsetY = 0;
+            let cascadeCooldown = 4.0;
+            let cachedTrackHeight = 0;
+            let cachedTrackWidth = 0;
+
+            function measureSheetTrack() {
+                cachedTrackWidth = risingDocTrack.clientWidth || 360;
+                cachedTrackHeight = risingDocTrack.scrollHeight || 760;
+                botsStage.style.width = `${cachedTrackWidth}px`;
+                botsStage.style.height = `${cachedTrackHeight}px`;
+            }
+
+            function triggerSearchCascade(leadBotIndex = 0) {
+                const headLabels = ['Searching...', 'Scoring...', 'Extracting...'];
+                const chosenLabel = headLabels[Math.floor(Math.random() * headLabels.length)];
+                globalShimmerStatus.textContent = chosenLabel;
+
+                READER_BOTS.forEach((b, idx) => {
+                    const order = (idx - leadBotIndex + READER_BOTS.length) % READER_BOTS.length;
+                    b.searchDelayQueue = order * 0.14;
+                    b.pendingHeadLabel = chosenLabel;
+                });
+            }
+
+            function spawnDreamBubble(bot) {
+                if (bot.searchPauseRemaining > 0) return;
+                const bubble = document.createElement('div');
+                bubble.className = 'dream-bubble';
+                bubble.textContent = bot.bubbles[Math.floor(Math.random() * bot.bubbles.length)];
+
+                const maxX = Math.max(20, (cachedTrackWidth || 340) - 115);
+                const bx = Math.max(8, Math.min(maxX, bot.x - 16));
+                const by = Math.max(6, bot.y - 22);
+
+                bubble.style.left = `${bx}px`;
+                bubble.style.top = `${by}px`;
+                botsStage.appendChild(bubble);
+
+                setTimeout(() => {
+                    if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+                }, 2150);
+            }
+
+            function handleTokenInspection(span, bot) {
+                const special = span.getAttribute('data-special');
+                if (special === 'thumb') {
+                    span.classList.add('is-inspected');
+                    setTimeout(() => span.classList.remove('is-inspected'), 1400);
+                } else if (special === 'link') {
+                    const preview = span.querySelector('.gooey-link-preview');
+                    span.classList.add('is-active-link');
+                    if (preview) preview.classList.add('is-bloomed');
+                    setTimeout(() => {
+                        if (preview) preview.classList.remove('is-bloomed');
+                        span.classList.remove('is-active-link');
+                    }, 1900);
+                } else if (special === 'jobNode') {
+                    span.classList.add('is-agent-active');
+                    const mode = span.getAttribute('data-mode');
+                    const roleLabel = span.getAttribute('data-role');
+                    const scoreChip = span.querySelector('[data-stage="score"]');
+                    const contactChip = span.querySelector('[data-stage="contact"]');
+                    const actionChip = span.querySelector('[data-stage="action"]');
+
+                    // Sequential agent pipeline progression on the job node
+                    if (bot.id === 'bot-scout') {
+                        span.classList.add('node-scored');
+                        if (scoreChip) {
+                            scoreChip.classList.add('chip-done');
+                            scoreChip.textContent = 'Scored ✓';
+                        }
+                    } else if (bot.id === 'bot-extractor') {
+                        span.classList.add('node-contact');
+                        if (contactChip) contactChip.classList.add('chip-contact');
+                    } else if (bot.id === 'bot-dispatcher') {
+                        if (mode === 'auto') {
+                            span.classList.add('node-sent');
+                            if (actionChip) {
+                                actionChip.classList.add('chip-done');
+                                actionChip.textContent = 'Sent ✓';
+                            }
+                            if (!span.dataset.counted) {
+                                span.dataset.counted = '1';
+                                autoSentCount++;
+                                updateTelemetryUI();
+                            }
+                        } else {
+                            span.classList.add('node-manual');
+                            if (actionChip) {
+                                actionChip.classList.add('chip-manual');
+                                actionChip.textContent = 'Queued Manual';
+                            }
+                            if (!span.dataset.queued && roleLabel) {
+                                span.dataset.queued = '1';
+                                manualBacklog.push(roleLabel);
+                                updateTelemetryUI();
+                            }
+                        }
+                    }
+
+                    setTimeout(() => {
+                        span.classList.remove('is-agent-active');
+                    }, 1800);
+                }
+            }
+
+            function stepReaderBots(now) {
+                if (!sheetOpen) {
+                    botLoopId = null;
+                    return;
+                }
+
+                const dt = Math.min((now - lastBotTime) / 1000, 0.04);
+                lastBotTime = now;
+
+                globalStatusTimer -= dt;
+                if (globalStatusTimer <= 0) {
+                    globalStatusIdx = (globalStatusIdx + 1) % GLOBAL_STATUSES.length;
+                    globalShimmerStatus.textContent = GLOBAL_STATUSES[globalStatusIdx];
+                    globalStatusTimer = 2.8;
+                }
+
+                cascadeCooldown -= dt;
+                if (cascadeCooldown <= 0) {
+                    triggerSearchCascade(Math.floor(Math.random() * READER_BOTS.length));
+                    cascadeCooldown = 6.5 + Math.random() * 2.5;
+                }
+
+                const trackWidth = cachedTrackWidth || risingDocTrack.clientWidth;
+                const trackHeight = cachedTrackHeight || risingDocTrack.scrollHeight;
+                const viewportHeight = sheetViewport.clientHeight;
+
+                let sumTargetY = 0;
+
+                READER_BOTS.forEach((bot) => {
+                    if (bot.searchDelayQueue > 0) {
+                        bot.searchDelayQueue -= dt;
+                        if (bot.searchDelayQueue <= 0) {
+                            bot.searchDelayQueue = 0;
+                            bot.searchPauseRemaining = 1.6;
+                            bot.headTextEl.textContent = bot.pendingHeadLabel || 'Searching...';
+                            bot.headPillEl.classList.add('is-visible');
+                        }
+                    }
+
+                    const isPaused = bot.searchPauseRemaining > 0;
+                    if (isPaused) {
+                        bot.searchPauseRemaining -= dt;
+                        if (bot.searchPauseRemaining <= 0) {
+                            bot.searchPauseRemaining = 0;
+                            bot.headPillEl.classList.remove('is-visible');
+                        }
+                    } else {
+                        const prevFloor = Math.floor(bot.wordIdx);
+                        bot.wordIdx += bot.baseSpeed * dt;
+                        if (bot.wordIdx >= wordSpans.length) {
+                            bot.wordIdx = 0;
+                        }
+                        const currFloor = Math.floor(bot.wordIdx);
+
+                        if (currFloor !== prevFloor) {
+                            const span = wordSpans[currFloor];
+                            if (span) {
+                                handleTokenInspection(span, bot);
+                                if (!span.getAttribute('data-special')) {
+                                    span.classList.add(bot.hlClass);
+                                    setTimeout(() => {
+                                        span.classList.remove(bot.hlClass);
+                                    }, 3200);
+                                }
+                            }
+                        }
+                    }
+
+                    const targetSpan = wordSpans[Math.floor(bot.wordIdx)];
+                    if (!targetSpan) return;
+
+                    const isJobNode = targetSpan.getAttribute('data-special') === 'jobNode';
+                    const rawTargetX = isJobNode
+                        ? targetSpan.offsetLeft + 26 + (bot.id === 'bot-extractor' ? 76 : bot.id === 'bot-dispatcher' ? 148 : 0)
+                        : targetSpan.offsetLeft + targetSpan.offsetWidth * 0.5 - 14;
+                    const rawTargetY = isJobNode
+                        ? targetSpan.offsetTop - 10
+                        : targetSpan.offsetTop - 16;
+
+                    const clampedTargetX = Math.max(8, Math.min(trackWidth - 36, rawTargetX));
+                    const clampedTargetY = Math.max(10, Math.min(trackHeight - 34, rawTargetY));
+                    sumTargetY += clampedTargetY;
+
+                    const ax = (clampedTargetX - bot.x) * 46 - bot.vx * 11;
+                    const ay = (clampedTargetY - bot.y) * 50 - bot.vy * 11;
+                    bot.vx += ax * dt;
+                    bot.vy += ay * dt;
+                    bot.x += bot.vx * dt;
+                    bot.y += bot.vy * dt;
+
+                    const speed = Math.hypot(bot.vx, bot.vy);
+                    const breath = isPaused ? Math.sin(now * 0.009) * 0.06 : 0;
+                    const stretch = Math.min(0.24, speed * 0.0014);
+                    const scaleX = 1 + stretch + breath;
+                    const scaleY = 1 - stretch * 0.65 - breath * 0.8;
+                    const tilt = Math.max(-13, Math.min(13, bot.vx * 0.045));
+
+                    bot.el.style.transform = `translate3d(${bot.x.toFixed(1)}px, ${bot.y.toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+
+                    const scanOffset = isPaused ? Math.sin(now * 0.012) * 2.4 : 0;
+                    const lookX = Math.max(-2.6, Math.min(2.6, (rawTargetX - bot.x) * 0.14 + scanOffset));
+                    const lookY = Math.max(-1.8, Math.min(2.2, (targetSpan.offsetTop - bot.y) * 0.12));
+                    bot.eyesEl.setAttribute('transform', `translate(${lookX.toFixed(2)}, ${lookY.toFixed(2)})`);
+
+                    bot.bubbleTimer -= dt;
+                    if (bot.bubbleTimer <= 0) {
+                        spawnDreamBubble(bot);
+                        bot.bubbleTimer = 2.8 + Math.random() * 2.2;
+                    }
+                });
+
+                const avgBotY = sumTargetY / READER_BOTS.length;
+                const desiredFocalY = viewportHeight * 0.44;
+                const maxScroll = Math.max(0, trackHeight - viewportHeight + 60);
+                const targetTrackY = Math.max(0, Math.min(maxScroll, avgBotY - desiredFocalY));
+
+                trackOffsetY += (targetTrackY - trackOffsetY) * Math.min(1, dt * 3.8);
+                risingDocTrack.style.transform = `translate3d(0, ${(-trackOffsetY).toFixed(2)}px, 0)`;
+
+                botLoopId = requestAnimationFrame(stepReaderBots);
+            }
+
+            function openBotSheet() {
+                sheetBackdrop.classList.add('is-open');
+                botBottomSheet.classList.add('is-open');
+                sheetOpen = true;
+                updateTelemetryUI();
+                requestAnimationFrame(() => {
+                    measureSheetTrack();
+                });
+                lastBotTime = performance.now();
+                if (!botLoopId) {
+                    botLoopId = requestAnimationFrame(stepReaderBots);
+                }
+            }
+
+            function closeBotSheet() {
+                sheetOpen = false;
+                sheetBackdrop.classList.remove('is-open');
+                botBottomSheet.classList.remove('is-open');
+            }
+
+            document.querySelectorAll('.minion-trigger, .minion-add-btn').forEach((trigger) => {
+                trigger.addEventListener('click', () => openBotSheet());
+            });
+
+            sheetCloseGrabber.addEventListener('click', closeBotSheet);
+            sheetBackdrop.addEventListener('click', closeBotSheet);
+
+            /* =========================================================
+               PART C: ACTIVITY & EMAIL STACK WITH PILL FILTERS
+               ========================================================= */
+            const activityFilterBar = document.getElementById('activityFilterBar');
+            const emailActivityStack = document.getElementById('emailActivityStack');
+
+            const ACTIVITY_EMAILS = [
+                {
+                    id: 'em-1',
+                    category: 'manual',
+                    dotColor: '#ff7a1a',
+                    recipient: 'talent-design@anthropic.com',
+                    tagLabel: 'Manual Review',
+                    tagClass: 'tag-manual',
+                    subject: 'Product Designer, Claude UI — Custom Prompt Draft',
+                    snippet: 'Drafted 2 responses referencing your LOOP liquid physics prototype. Ready for 1-tap approval before dispatch.'
+                },
+                {
+                    id: 'em-2',
+                    category: 'reply',
+                    dotColor: '#2b8cff',
+                    recipient: 'karri@linear.app',
+                    tagLabel: 'Founder Reply',
+                    tagClass: 'tag-reply',
+                    subject: 'Re: Staff Product Designer — Portfolio Deck',
+                    snippet: 'Loved the metaball interaction reel. Are you free Thursday morning for a 25-min walkthrough with our design lead?'
+                },
+                {
+                    id: 'em-3',
+                    category: 'auto',
+                    dotColor: '#10b981',
+                    recipient: 'rauno@vercel.com',
+                    tagLabel: 'Auto-Sent',
+                    tagClass: 'tag-auto',
+                    subject: 'Design Engineer, AI SDK — Tailored Submission',
+                    snippet: 'Dispatcher attached Portfolio Design case study, verified MX records, and logged application #VC-409.'
+                },
+                {
+                    id: 'em-4',
+                    category: 'manual',
+                    dotColor: '#ff7a1a',
+                    recipient: 'design-hiring@figma.com',
+                    tagLabel: 'Manual Review',
+                    tagClass: 'tag-manual',
+                    subject: 'Figma Systems Lead — Portfolio Link Check',
+                    snippet: 'Requires password confirmation for interactive prototype link before Extractor submits final packet.'
+                }
+            ];
+
+            let currentActivityFilter = 'all';
+
+            function renderEmailActivityStack(filterKey) {
+                const filtered = filterKey === 'all'
+                    ? ACTIVITY_EMAILS
+                    : ACTIVITY_EMAILS.filter((item) => item.category === filterKey);
+
+                if (filtered.length === 0) {
+                    emailActivityStack.innerHTML = `<div class="email-empty-state">No activity under this filter yet.</div>`;
+                    return;
+                }
+
+                emailActivityStack.innerHTML = filtered.map((item) => `
+                    <div class="email-stack-item" data-email-id="${item.id}" role="button" tabindex="0">
+                        <div class="email-stack-top">
+                            <div class="email-sender-group">
+                                <span class="email-avatar-dot" style="background: ${item.dotColor};"></span>
+                                <span class="email-recipient">${item.recipient}</span>
+                            </div>
+                            <span class="email-tag-badge ${item.tagClass}">${item.tagLabel}</span>
+                        </div>
+                        <div class="email-subject-line">${item.subject}</div>
+                        <div class="email-snippet-preview">${item.snippet}</div>
+                    </div>
+                `).join('');
+            }
+
+            activityFilterBar.addEventListener('click', (e) => {
+                const pill = e.target.closest('.activity-pill-filter');
+                if (!pill) return;
+                const nextFilter = pill.getAttribute('data-filter');
+                if (!nextFilter || nextFilter === currentActivityFilter) return;
+
+                currentActivityFilter = nextFilter;
+                activityFilterBar.querySelectorAll('.activity-pill-filter').forEach((btn) => {
+                    btn.classList.toggle('is-active', btn === pill);
+                });
+                renderEmailActivityStack(currentActivityFilter);
+            });
+
+            emailActivityStack.addEventListener('click', (e) => {
+                const card = e.target.closest('.email-stack-item');
+                if (!card) return;
+                card.classList.toggle('is-expanded');
+            });
+
+            renderEmailActivityStack(currentActivityFilter);
+
+            const logoEyeL = document.getElementById('logoEyeL');
+            const logoEyeR = document.getElementById('logoEyeR');
+            window.addEventListener('pointermove', (e) => {
+                const nx = ((e.clientX / window.innerWidth) - 0.5) * 4;
+                const ny = ((e.clientY / window.innerHeight) - 0.5) * 4;
+                logoEyeL.style.transform = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px)`;
+                logoEyeR.style.transform = `translate(${nx.toFixed(1)}px, ${ny.toFixed(1)}px)`;
+            });
+        })();
+    </script>
+</body>
+</html>

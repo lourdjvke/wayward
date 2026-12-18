@@ -1,0 +1,5 @@
+title=Wayward
+description=Autonomous career & opportunity hunter with AI search, proactive minions, and live application dispatch.
+themeColor=#a08bff
+keywords=wayward,career hunter,opportunity search,ai dispatch
+author=Wayward

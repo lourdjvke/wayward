@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Liquid Island</title>
+<meta name="claude:search" content="Floating dynamic island notification in lavender purple and white with liquid goo physics. Shrinks to a small pill, pops a notification when one or two job applications are sent, and expands into a card listing applications. Flat, springy, jelly-like animation.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#a08bff;--ink:#2a1f5c;--soft:#8a7fc0;--tint:#efeaff;--wn:304px;--wf:352px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:"Arial Rounded MT Bold",Nunito,"SF Pro Rounded",ui-rounded,"Trebuchet MS","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.bl{position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+.bl.a{width:340px;height:340px;left:-150px;bottom:-120px;animation:fl 9s ease-in-out infinite}
+.bl.b{width:240px;height:240px;right:-90px;top:46%;animation:fl 11s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translate(18px,-26px) scale(1.05)}}
+#goo,#cw{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);height:330px;pointer-events:none}
+#goo{filter:url(#gf)}
+#body{position:absolute;left:50%;top:0;width:132px;height:38px;border-radius:19px;background:#fff;transform-origin:50% 0}
+.drop{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;background:#fff;opacity:0}
+#content{position:absolute;left:50%;top:0;width:132px;height:38px;border-radius:19px;overflow:hidden;pointer-events:auto;cursor:pointer;transform-origin:50% 0;color:var(--ink)}
+.c{position:absolute;left:50%;top:0;transform:translateX(-50%) scale(.94);opacity:0;filter:blur(6px);pointer-events:none;transition:opacity .22s ease,filter .26s ease,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.c.on{opacity:1;filter:none;transform:translateX(-50%);pointer-events:auto;transition-delay:.16s}
+#mini{width:132px;height:38px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:800}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bg);animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.5);opacity:.55}}
+#note{width:var(--wn);height:64px;display:flex;align-items:center;gap:12px;padding:0 14px}
+.ck{flex:none;width:38px;height:38px;border-radius:50%;background:var(--bg)}
+.ck path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26;stroke-dashoffset:26}
+#note.draw .ck path{animation:dr .5s .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tx b{font-size:15px;font-weight:900;white-space:nowrap}
+.tx small{font-size:12px;color:var(--soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--tint);color:var(--bg);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.ib:active{transform:scale(.86)}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#full{width:var(--wf);height:256px;padding:16px;cursor:default}
+.hd{display:flex;align-items:center;justify-content:space-between;height:40px;margin-bottom:10px}
+.hd b{display:block;font-size:17px;font-weight:900}
+.hd small{font-size:12px;color:var(--soft);font-weight:700}
+#list{display:flex;flex-direction:column;gap:6px}
+.row{height:54px;border-radius:20px;background:var(--tint);display:flex;align-items:center;gap:10px;padding:0 10px}
+.row.new{animation:ri .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ri{from{transform:translateY(-14px) scale(.94);opacity:0}}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.row .tx b{font-size:14px}
+.chip{flex:none;font-size:11px;font-weight:900;color:#fff;background:var(--bg);border-radius:99px;padding:5px 10px}
+.empty{height:174px;display:grid;place-items:center;color:var(--soft);font-weight:800;font-size:13px}
+#ctl{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto}
+#ctl button{border:0;border-radius:99px;padding:15px 10px;font:800 14px/1 inherit;font-family:inherit;cursor:pointer;color:#fff;background:rgba(255,255,255,.24);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#ctl button.p{background:#fff;color:var(--bg)}
+#ctl button:active{transform:scale(.93)}
+#hint{position:absolute;left:0;right:0;top:46%;text-align:center;color:rgba(255,255,255,.8);font-weight:800;font-size:14px}
+.hid{position:absolute;width:0;height:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="bl a"></div><div class="bl b"></div>
+ <div id="goo"><div id="body"></div></div>
+ <div id="cw"><div id="content">
+  <div class="c on" id="mini"><i class="dot"></i><span id="miniTxt">Ready</span></div>
+  <div class="c" id="note">
+   <svg class="ck" viewBox="0 0 38 38"><path d="M11 19.5l5.5 5.5L27 13.5"/></svg>
+   <div class="tx"><b id="nT">Application sent</b><small id="nS"></small></div>
+   <button class="ib" data-a="full" aria-label="Expand"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="c" id="full">
+   <div class="hd"><div><b>Applications</b><small id="fS">0 sent today</small></div>
+    <button class="ib" data-a="mini" aria-label="Shrink"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
+   <div id="list"></div>
+  </div>
+ </div></div>
+ <div id="hint">Tap the island</div>
+ <div id="ctl">
+  <button class="p" data-s="1">Send 1 application</button>
+  <button class="p" data-s="2">Send 2 applications</button>
+  <button data-a="mini">Shrink</button>
+  <button data-a="full">Expand</button>
+ </div>
+</div>
+<svg class="hid" aria-hidden="true"><defs>
+ <filter id="gf" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
+  <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -10"/>
+ </filter></defs></svg>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+class S{constructor(x,k,d){this.x=x;this.v=0;this.t=x;this.k=k;this.d=d}
+ step(dt){this.v+=(this.k*(this.t-this.x)-this.d*this.v)*dt;this.x+=this.v*dt}}
+const W=new S(132,260,19),H=new S(38,240,17),R=new S(19,200,20);
+const body=$('#body'),con=$('#content'),goo=$('#goo'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const panes={mini:$('#mini'),note:$('#note'),full:$('#full')};
+
+/* liquid droplets that pop off the island edge and get reabsorbed */
+const drops=[0,1].map(i=>{const el=document.createElement('i');el.className='drop';goo.appendChild(el);
+ return {el,side:i?-1:1,x:new S(0,80,6.5),y:new S(0,80,6.5),r:new S(0,130,10)}});
+function burst(n){
+ for(let k=0;k<n;k++){const d=drops[k];
+  d.x.x=0;d.x.v=430+Math.random()*160;d.y.x=0;d.y.v=(Math.random()-.5)*160;
+  d.r.x=3;d.r.v=0;d.r.t=13;setTimeout(()=>d.r.t=0,250+k*100)}}
+
+let last=performance.now(),gx=innerWidth/2;
+function frame(now){
+ const dt=Math.min(.033,(now-last)/1e3);last=now;
+ W.step(dt);H.step(dt);R.step(dt);
+ const a=clamp((W.v-H.v)/9000,-.06,.06),w=Math.max(W.x,24),h=Math.max(H.x,24),r=Math.max(R.x,6);
+ for(const el of [body,con]){
+  el.style.width=w+'px';el.style.height=h+'px';el.style.borderRadius=r+'px';
+  el.style.transform='translateX(-50%) scale('+(1+a).toFixed(4)+','+(1-a).toFixed(4)+')'}
+ for(const d of drops){
+  d.x.step(dt);d.y.step(dt);d.r.step(dt);
+  const rr=Math.max(d.r.x,0);
+  d.el.style.opacity=rr>.6?1:0;
+  d.el.style.width=d.el.style.height=rr*2+'px';
+  d.el.style.transform='translate('+(gx+d.side*(w/2-6+d.x.x)-rr).toFixed(1)+'px,'+(h/2+d.y.x-rr).toFixed(1)+'px)'}
+ requestAnimationFrame(frame)}
+
+/* state machine */
+let state='mini',timer=0,total=0;const apps=[];
+const jobs=[['Product Designer','Nimbus'],['Frontend Engineer','Orbit'],['UX Researcher','Lumen'],['Mobile Developer','Kite'],['Brand Designer','Fable'],['Growth Marketer','Pebble']];
+let ji=0;
+function size(){
+ const wn=Math.min(304,innerWidth-24),wf=Math.min(352,innerWidth-24);
+ document.documentElement.style.setProperty('--wn',wn+'px');
+ document.documentElement.style.setProperty('--wf',wf+'px');
+ gx=goo.clientWidth/2;return {wn,wf}}
+function setState(s,n=2,fresh){
+ clearTimeout(timer);const {wn,wf}=size();
+ if(s!==state||fresh)burst(n);
+ state=s;
+ if(s==='mini'){W.t=132;H.t=38;R.t=19}
+ if(s==='note'){W.t=wn;H.t=64;R.t=32}
+ if(s==='full'){W.t=wf;H.t=256;R.t=34;render()}
+ for(const k in panes)panes[k].classList.toggle('on',k===s);
+ $('#hint').style.opacity=s==='mini'?1:0;
+ if(s==='note'){panes.note.classList.remove('draw');void panes.note.offsetWidth;panes.note.classList.add('draw');
+  timer=setTimeout(()=>setState('mini',1),3000)}}
+function render(newN=0){
+ $('#fS').textContent=total+' sent today';
+ const l=$('#list');
+ if(!apps.length){l.innerHTML='<div class="empty">Nothing sent yet</div>';return}
+ l.innerHTML=apps.slice(0,3).map((j,i)=>'<div class="row'+(i<newN?' new':'')+'"><div class="av">'+j[1][0]+'</div><div class="tx"><b>'+j[0]+'</b><small>'+j[1]+'</small></div><span class="chip">Sent</span></div>').join('')}
+function send(n){
+ const got=[];
+ for(let i=0;i<n;i++){const j=jobs[ji++%jobs.length];got.push(j);apps.unshift(j);total++}
+ $('#miniTxt').textContent=total+' sent';
+ $('#miniTxt').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.3,1.6,.5,1)'});
+ $('#nT').textContent=n===1?'Application sent':n+' applications sent';
+ $('#nS').textContent=n===1?got[0][0]+' · '+got[0][1]:got[0][1]+' + '+got[1][1];
+ if(state==='full'){burst(n);render(n)}else setState('note',n,true)}
+
+/* wiring */
+con.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');
+ if(b)return setState(b.dataset.a);
+ if(state!=='full')setState('full')});
+$('#ctl').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s)send(+b.dataset.s);else setState(b.dataset.a)});
+con.addEventListener('pointerenter',()=>{if(state==='note')clearTimeout(timer)});
+con.addEventListener('pointerleave',()=>{if(state==='note'){clearTimeout(timer);timer=setTimeout(()=>setState('mini',1),2000)}});
+addEventListener('resize',()=>setState(state,0));
+
+size();requestAnimationFrame(t=>{last=t;frame(t)});
+setTimeout(()=>send(1),900);
+})();
+</script>
+</body>
+</html>
